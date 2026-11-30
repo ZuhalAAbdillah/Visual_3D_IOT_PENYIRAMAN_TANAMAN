@@ -1,0 +1,3529 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>IoT Smart Garden — Purwarupa 3D &amp; Simulasi Sistem Penyiraman Bibit Otomatis</title>
+
+  <!-- Font Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Three.js r128 & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #020617;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    #three-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      outline: none;
+      touch-action: none;
+    }
+
+    /* Scrollbar Gelap Rapi */
+    .dark-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .dark-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.45);
+    }
+    .dark-scroll::-webkit-scrollbar-thumb {
+      background: rgba(71, 85, 105, 0.7);
+      border-radius: 9999px;
+    }
+    .dark-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(16, 185, 129, 0.75);
+    }
+
+    /* Slider Modern */
+    input[type="range"].eco-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+      outline: none;
+    }
+    input[type="range"].eco-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 2px solid #ecfdf5;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].eco-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].eco-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 2px solid #ecfdf5;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
+      cursor: pointer;
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.92); }
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 1.7s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- ==================== HEADER BERSIH & PROFESIONAL ==================== -->
+  <header class="sticky top-0 z-30 bg-slate-950/92 backdrop-blur-xl border-b border-slate-800/90">
+    <div class="max-w-[1800px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Judul & Identitas Institusi -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-400 flex items-center justify-center text-slate-950 shadow-lg shadow-emerald-500/20 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21c0-6.5 4-10.5 9-12.5-1 6.5-5 10.5-9 12.5zm0 0c0-5-3.5-8.5-8-10 1 5.5 4 8.5 8 10z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 6.5a5 5 0 017 0M6 4a8.5 8.5 0 0112 0" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xs sm:text-sm md:text-base font-extrabold tracking-tight text-white truncate">
+            IoT Smart Garden — Purwarupa 3D &amp; Simulasi Sistem Penyiraman Bibit Otomatis
+          </h1>
+          <p class="text-[11px] text-emerald-400/90 font-medium truncate">
+            Program Studi Informatika • Universitas Nurul Huda
+          </p>
+        </div>
+      </div>
+
+      <!-- Indikator Status Sistem -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div id="hdr-wifi-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+          <span id="hdr-wifi-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-soft"></span>
+          <span id="hdr-wifi-text">Wi-Fi: Terhubung</span>
+        </div>
+
+        <div id="hdr-pump-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900 text-slate-300 border border-slate-700">
+          <span id="hdr-pump-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="hdr-pump-text">Pompa: Siaga</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigasi Mobile (< lg) -->
+    <div class="lg:hidden px-3 pb-2.5">
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-900 rounded-xl border border-slate-800">
+        <button id="mob-tab-3d" type="button" class="py-2 px-3 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition">
+          Tampilan 3D &amp; Wiring
+        </button>
+        <button id="mob-tab-panel" type="button" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
+          Kontrol &amp; Simulasi
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== TOAST & TOOLTIP HOVER ==================== -->
+  <div id="toast-container" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-[calc(100%-2rem)] sm:w-auto"></div>
+  <div id="hover-tooltip" class="hidden fixed z-40 pointer-events-none px-3 py-1.5 rounded-xl bg-slate-900/95 text-emerald-300 border border-emerald-500/50 shadow-2xl text-xs font-semibold backdrop-blur-md"></div>
+
+  <!-- ==================== WORKSPACE UTAMA ==================== -->
+  <main class="flex-1 max-w-[1800px] w-full mx-auto p-2.5 sm:p-4 flex flex-col lg:flex-row gap-3.5 items-stretch">
+
+    <!-- ================================================================ -->
+    <!-- KIRI: VIEWPORT 3D INTERAKTIF (~64% DESKTOP)                      -->
+    <!-- ================================================================ -->
+    <section id="section-3d" class="w-full lg:w-[64%] flex flex-col bg-slate-900/80 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden relative min-h-[540px] lg:h-[calc(100vh-88px)]">
+
+      <!-- Toolbar 5 Mode Tampilan + Pilihan Wadah (Pot Kecil vs Polybag Bibit) -->
+      <div class="px-3 sm:px-4 py-2.5 bg-slate-950/85 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 z-20">
+        <!-- 5 Mode Tampilan 3D -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-viewmode="assembled" type="button" class="viewmode-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition bg-emerald-600 text-white shadow-md shadow-emerald-500/20">
+            Rakitan Produk
+          </button>
+          <button data-viewmode="depth" type="button" class="viewmode-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition bg-slate-800/90 hover:bg-slate-700 text-amber-300 border border-amber-500/35">
+            Kedalaman Sensor
+          </button>
+          <button data-viewmode="xray" type="button" class="viewmode-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700">
+            Mode X-Ray
+          </button>
+          <button data-viewmode="exploded" type="button" class="viewmode-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700">
+            Exploded (Bongkar)
+          </button>
+          <button data-viewmode="wiring" type="button" class="viewmode-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition bg-slate-800/90 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40">
+            Skema Wiring 3D
+          </button>
+        </div>
+
+        <!-- Toggle Wadah (Pot Kecil vs Polybag Bibit) & Reset Kamera -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <div class="flex items-center p-0.5 rounded-xl bg-slate-900 border border-slate-700/80" title="Pilih wadah media tanam bibit">
+            <button id="btn-cont-pot" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white transition">
+              Pot Kecil
+            </button>
+            <button id="btn-cont-polybag" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">
+              Polybag Bibit
+            </button>
+          </div>
+
+          <button id="btn-reset-cam" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span class="hidden sm:inline">Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Area Kanvas WebGL Three.js -->
+      <div class="relative flex-1 min-h-[410px] bg-[radial-gradient(ellipse_at_top,_#0f242c_0%,_#060d18_60%,_#020617_100%)] overflow-hidden">
+        <div id="three-container" class="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+        <!-- HUD Telemetri Ringkas (Kiri Atas) -->
+        <div class="absolute top-3 left-3 z-10 flex flex-col gap-1.5 pointer-events-none">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <div class="bg-slate-950/82 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-700/80 text-[11px] flex items-center gap-1.5">
+              <span class="text-slate-400">Kelembapan:</span>
+              <span id="hud-soil" class="font-mono font-bold text-emerald-400">65%</span>
+            </div>
+            <div class="bg-slate-950/82 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-700/80 text-[11px] flex items-center gap-1.5">
+              <span class="text-slate-400">Relay 5V:</span>
+              <span id="hud-relay" class="font-mono font-bold text-slate-300">OFF</span>
+            </div>
+            <div class="bg-slate-950/82 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-700/80 text-[11px] flex items-center gap-1.5">
+              <span class="text-slate-400">Tandon:</span>
+              <span id="hud-tank" class="font-mono font-bold text-sky-400">850 ml</span>
+            </div>
+          </div>
+
+          <div id="hud-alert-pill" class="hidden bg-red-600/92 backdrop-blur-md text-white px-3 py-1 rounded-lg border border-red-400/70 text-[11px] font-bold flex items-center gap-1.5 shadow-lg shadow-red-600/30 animate-pulse">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+            </svg>
+            <span id="hud-alert-text">PENGAMAN AKTIF</span>
+          </div>
+        </div>
+
+        <!-- Panel Kontrol Khusus Mode "Kedalaman Sensor" (Kanan Atas saat mode depth aktif) -->
+        <div id="depth-overlay-panel" class="hidden absolute top-3 right-3 z-20 w-[260px] sm:w-[295px] bg-slate-950/92 backdrop-blur-xl rounded-2xl p-3.5 border border-amber-500/45 shadow-2xl space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Irisan Kedalaman Sensor</span>
+            <span id="depth-cm-badge" class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-mono font-bold text-[11px]">5.0 cm</span>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <label for="depth-slider" class="text-slate-300 font-medium">Atur Kedalaman Tancap (1–8 cm)</label>
+            </div>
+            <input id="depth-slider" type="range" min="1" max="8" step="0.5" value="5" class="w-full eco-slider" />
+            <div class="flex justify-between text-[9px] font-mono text-slate-500 mt-0.5">
+              <span>1 cm (Dangkal)</span>
+              <span class="text-emerald-400 font-bold">4–6 cm (Ideal)</span>
+              <span>8 cm (Dalam)</span>
+            </div>
+          </div>
+
+          <!-- Status Otomatis Kedalaman -->
+          <div id="depth-status-box" class="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-[11px]">
+            <p id="depth-status-title" class="font-bold text-emerald-300">Kedalaman Ideal (4 – 6 cm)</p>
+            <p id="depth-status-desc" class="text-[10px] text-slate-200 mt-0.5 leading-relaxed">
+              Pelat sensor tepat berada di zona akar bibit (pembacaan akurat) dan kepala komponen elektronik berada aman di atas permukaan tanah.
+            </p>
+          </div>
+
+          <!-- Legenda Zona -->
+          <div class="space-y-1 text-[10px] pt-0.5 border-t border-slate-800">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-sm bg-amber-400/90 shrink-0"></span>
+              <span class="text-slate-300">+1,5 s/d +2 cm di atas tanah: Zona Aman Elektronik</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-sm bg-emerald-400/90 shrink-0"></span>
+              <span class="text-slate-300">4 s/d 6 cm di dalam tanah: Zona Akar Bibit Ideal</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Petunjuk Interaksi Singkat (Bawah Tengah saat kartu floating tertutup) -->
+        <div id="nav-hint" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 pointer-events-none hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-950/80 border border-slate-800 text-[11px] text-slate-400 backdrop-blur-md whitespace-nowrap">
+          <span>Putar: Drag Kiri</span>
+          <span class="text-slate-700">•</span>
+          <span>Geser: Drag Kanan</span>
+          <span class="text-slate-700">•</span>
+          <span>Zoom: Scroll / Cubit</span>
+          <span class="text-slate-700">•</span>
+          <span class="text-emerald-400 font-semibold">Klik Komponen atau Kabel 3D untuk Detail Pemasangan</span>
+        </div>
+
+        <!-- Floating Card Inspeksi KOMPONEN atau JALUR KABEL (Kiri Bawah) -->
+        <div id="floating-inspect-card" class="hidden absolute bottom-3 left-3 right-3 sm:right-auto sm:w-[410px] max-h-[68%] overflow-y-auto dark-scroll z-20 bg-slate-950/94 backdrop-blur-xl rounded-2xl p-3.5 border border-emerald-500/45 shadow-2xl">
+          <!-- Header Kartu -->
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="fc-badge" class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center font-mono font-bold text-[11px] shrink-0">
+                MCU
+              </div>
+              <div class="min-w-0">
+                <span id="fc-cat" class="text-[10px] font-bold uppercase tracking-wider text-cyan-400 block">Kategori</span>
+                <h3 id="fc-title" class="text-sm font-extrabold text-white leading-tight truncate">Judul</h3>
+              </div>
+            </div>
+            <button id="fc-btn-close" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0" aria-label="Tutup detail">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Konten Dinamis: Mode Kabel vs Mode Modul -->
+          <div id="fc-body" class="mt-2.5 space-y-2.5 text-[11px]"></div>
+        </div>
+
+        <!-- Fallback jika WebGL tidak tersedia -->
+        <div id="webgl-fallback" class="hidden absolute inset-0 flex items-center justify-center p-6 text-center bg-slate-950">
+          <div class="max-w-sm bg-slate-900 p-5 rounded-2xl border border-slate-700">
+            <p class="font-bold text-white mb-1">Tampilan 3D Tidak Tersedia</p>
+            <p class="text-xs text-slate-400">Peramban tidak mendukung akselerasi WebGL. Anda tetap dapat menggunakan seluruh simulasi dan kontrol pada panel kanan.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bar Cepat 6 Komponen Utama Proposal -->
+      <div class="px-3 py-2 bg-slate-950/92 border-t border-slate-800 flex items-center gap-1.5 overflow-x-auto dark-scroll">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 shrink-0 mr-1">Komponen:</span>
+        <button data-mod="esp32" type="button" class="mod-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">ESP32-S3/C3</button>
+        <button data-mod="soil" type="button" class="mod-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">Sensor Kapasitif v1.2</button>
+        <button data-mod="relay" type="button" class="mod-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">Relay 1Ch 5V</button>
+        <button data-mod="pump" type="button" class="mod-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">Pompa Mini 5V</button>
+        <button data-mod="power" type="button" class="mod-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">Adaptor 5V + PCB Daya</button>
+        <button data-mod="casing" type="button" class="mod-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">Casing Eco</button>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- KANAN: PANEL 3 TAB (~36% DESKTOP)                                -->
+    <!-- ================================================================ -->
+    <aside id="section-panel" class="hidden lg:flex w-full lg:w-[36%] flex-col bg-slate-900/80 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden lg:h-[calc(100vh-88px)]">
+
+      <!-- 3 Tab Utama -->
+      <div class="p-2 bg-slate-950/92 border-b border-slate-800 grid grid-cols-3 gap-1.5">
+        <button data-rtab="wiring" type="button" class="rtab-btn py-2 px-2 rounded-xl text-xs font-bold transition bg-emerald-600 text-white shadow-sm">
+          Inspeksi &amp; Wiring
+        </button>
+        <button data-rtab="cases" type="button" class="rtab-btn py-2 px-2 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white hover:bg-slate-800/80">
+          Simulasi Kondisi
+        </button>
+        <button data-rtab="app" type="button" class="rtab-btn py-2 px-2 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white hover:bg-slate-800/80">
+          Aplikasi Kontrol
+        </button>
+      </div>
+
+      <!-- Konten Tab -->
+      <div class="flex-1 overflow-y-auto dark-scroll p-3.5 sm:p-4 space-y-3.5">
+
+        <!-- ========================================================== -->
+        <!-- TAB 1: INSPEKSI KOMPONEN & PANDUAN 11 JALUR KABEL          -->
+        <!-- ========================================================== -->
+        <div id="rtab-wiring" class="space-y-3.5">
+          <!-- Pengantar Ringkas + Tombol Lompat ke Skema 3D -->
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-white">Panduan Jalur Kabel (11 Jalur)</h2>
+              <p class="text-[11px] text-slate-400">Klik jalur kabel di bawah atau langsung di 3D untuk menyorot arah pemasangan</p>
+            </div>
+            <button id="btn-open-wiring-3d" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 transition shrink-0">
+              Skema 3D
+            </button>
+          </div>
+
+          <!-- Daftar 11 Jalur Kabel Interaktif -->
+          <div id="sidebar-wire-list" class="space-y-1.5">
+            <!-- Diisi otomatis dari WIRE_SPECS -->
+          </div>
+
+          <!-- Daftar 6 Komponen Utama -->
+          <div class="pt-2 border-t border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">6 Komponen Utama Sistem</h3>
+              <button id="btn-open-depth-3d" type="button" class="text-[11px] font-semibold text-amber-400 hover:text-amber-300 transition">
+                Lihat Kedalaman Sensor →
+              </button>
+            </div>
+            <div id="sidebar-module-list" class="grid grid-cols-1 gap-1.5">
+              <!-- Diisi otomatis dari MODULE_SPECS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- TAB 2: SIMULASI KONDISI LAPANGAN (7 SKENARIO 1-KLIK)       -->
+        <!-- ========================================================== -->
+        <div id="rtab-cases" class="hidden space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-white">Simulasi Kondisi Lapangan</h2>
+              <p class="text-[11px] text-slate-400">Pilih skenario untuk melihat respons alat dan pengaruhnya pada bibit</p>
+            </div>
+            <button id="btn-refill-quick" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 transition shrink-0">
+              Isi Tandon
+            </button>
+          </div>
+
+          <!-- 7 Tombol Kondisi 1-Klik -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button data-case="ideal" type="button" class="case-btn text-left p-2.5 rounded-xl border border-emerald-500/50 bg-emerald-500/10 hover:bg-emerald-500/20 transition">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-emerald-400 font-mono">01 • SIAGA</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              </div>
+              <p class="text-xs font-bold text-white mt-0.5">Kondisi Ideal (Siaga)</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Kelembapan 65%, pompa mati</p>
+            </button>
+
+            <button data-case="dry" type="button" class="case-btn text-left p-2.5 rounded-xl border border-slate-700/90 bg-slate-950/70 hover:border-amber-500/60 hover:bg-amber-500/10 transition">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-amber-400 font-mono">02 • OTOMATIS</span>
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              </div>
+              <p class="text-xs font-bold text-white mt-0.5">Tanah Kering (Siram Otomatis)</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Turun ke 32% → Relay &amp; Pompa ON</p>
+            </button>
+
+            <button data-case="cooldown" type="button" class="case-btn text-left p-2.5 rounded-xl border border-slate-700/90 bg-slate-950/70 hover:border-cyan-500/60 hover:bg-cyan-500/10 transition">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-cyan-400 font-mono">03 • JEDA RESAP</span>
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+              </div>
+              <p class="text-xs font-bold text-white mt-0.5">Jeda Resap Air (Anti Genangan)</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Menunggu air meresap ke akar bibit</p>
+            </button>
+
+            <button data-case="manual" type="button" class="case-btn text-left p-2.5 rounded-xl border border-slate-700/90 bg-slate-950/70 hover:border-purple-500/60 hover:bg-purple-500/10 transition">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-purple-400 font-mono">04 • MANUAL</span>
+                <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+              </div>
+              <p class="text-xs font-bold text-white mt-0.5">Siram Manual (Aplikasi)</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Perintah langsung dari aplikasi HP</p>
+            </button>
+
+            <button data-case="failsafe" type="button" class="case-btn text-left p-2.5 rounded-xl border border-slate-700/90 bg-slate-950/70 hover:border-red-500/60 hover:bg-red-500/10 transition">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-red-400 font-mono">05 • PENGAMAN</span>
+                <span class="w-2 h-2 rounded-full bg-red-500"></span>
+              </div>
+              <p class="text-xs font-bold text-white mt-0.5">Sensor Tercabut (Pengaman)</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Pompa dikunci OFF agar tak meluber</p>
+            </button>
+
+            <button data-case="empty" type="button" class="case-btn text-left p-2.5 rounded-xl border border-slate-700/90 bg-slate-950/70 hover:border-sky-500/60 hover:bg-sky-500/10 transition">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-sky-400 font-mono">06 • PROTEKSI</span>
+                <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+              </div>
+              <p class="text-xs font-bold text-white mt-0.5">Air Tandon Habis</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Level 5%, cegah pompa menyala kering</p>
+            </button>
+
+            <button data-case="offline" type="button" class="case-btn sm:col-span-2 text-left p-2.5 rounded-xl border border-slate-700/90 bg-slate-950/70 hover:border-yellow-500/60 hover:bg-yellow-500/10 transition">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-yellow-400 font-mono">07 • MODE MANDIRI</span>
+                <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
+              </div>
+              <p class="text-xs font-bold text-white mt-0.5">Wi-Fi Terputus (Mode Mandiri)</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Koneksi internet mati, namun ESP32 tetap menyiram otomatis secara lokal</p>
+            </button>
+          </div>
+
+          <!-- Kartu Penjelasan Kondisi Aktif (Bahasa Ringkas & Mudah Dipahami) -->
+          <div class="rounded-2xl bg-slate-950/92 border border-emerald-500/35 p-3.5 space-y-2.5 shadow-lg">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Ringkasan Kondisi Aktif</span>
+              <span id="case-info-tag" class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-mono font-bold">01 • SIAGA</span>
+            </div>
+            <h3 id="case-info-title" class="text-sm font-extrabold text-white">Kondisi Ideal (Siaga)</h3>
+            <div class="space-y-2 text-[11px] leading-relaxed">
+              <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                <span class="text-[10px] font-bold uppercase text-cyan-400 block mb-0.5">Apa yang Terjadi pada Alat</span>
+                <p id="case-info-what" class="text-slate-200"></p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                <span class="text-[10px] font-bold uppercase text-emerald-400 block mb-0.5">Manfaat bagi Bibit Tanaman</span>
+                <p id="case-info-benefit" class="text-slate-200"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Indikator Jeda Resap Air (Cooldown) -->
+          <div id="case-cd-wrap" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/35 p-3">
+            <div class="flex items-center justify-between text-[11px] mb-1.5">
+              <span class="font-bold text-amber-300">Jeda Resap Air Sedang Berlangsung</span>
+              <button id="btn-skip-cd" type="button" class="text-[10px] underline text-amber-200 hover:text-white font-semibold">Selesaikan Jeda</button>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div id="case-cd-bar" class="h-full bg-amber-400 transition-all duration-100" style="width: 100%"></div>
+            </div>
+            <p id="case-cd-text" class="text-[10px] text-amber-200/90 mt-1 font-mono"></p>
+          </div>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- TAB 3: APLIKASI KONTROL (MOCKUP APLIKASI HP INTERAKTIF)    -->
+        <!-- ========================================================== -->
+        <div id="rtab-app" class="hidden space-y-3.5">
+          <!-- Header Mockup HP -->
+          <div id="app-banner" class="rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 p-3.5 text-white shadow-lg">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 bg-slate-950/25 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                <span id="app-wifi-dot" class="w-2 h-2 rounded-full bg-emerald-200 animate-pulse-soft"></span>
+                <span id="app-wifi-text">Wi-Fi Terhubung • ESP32</span>
+              </div>
+              <span id="app-pump-pill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-950/30">
+                SIAGA
+              </span>
+            </div>
+            <div class="mt-2.5 flex items-end justify-between">
+              <div>
+                <p class="text-[10px] text-emerald-100/90 font-medium">Aplikasi Kontrol IoT Smart Garden</p>
+                <h3 id="app-plant-title" class="text-base font-extrabold leading-tight">Bibit Cabai / Sayuran • Pot Kecil</h3>
+              </div>
+              <div class="text-right font-mono text-[10px] text-emerald-100">
+                <p>Mode:</p>
+                <p id="app-mode-label" class="font-bold text-white text-xs">OTOMATIS</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notifikasi Offline Lokal -->
+          <div id="app-offline-box" class="hidden rounded-xl bg-yellow-500/15 border border-yellow-500/40 p-2.5 text-[11px] text-yellow-200">
+            <strong class="text-yellow-300 block">Wi-Fi Terputus — Sistem Beralih ke Mode Mandiri</strong>
+            <span class="text-[10px] text-yellow-100/90">Kontrol jarak jauh sementara tidak aktif, namun ESP32 tetap memantau kelembapan dan menyiram bibit otomatis secara lokal.</span>
+          </div>
+
+          <!-- Gauge Kelembapan Melingkar -->
+          <div class="rounded-2xl bg-slate-950/92 border border-slate-800 p-3.5 flex items-center gap-3.5">
+            <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="11" />
+                <circle id="app-gauge-arc" cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="11" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="110" class="transition-all duration-300" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span class="text-[9px] font-bold uppercase text-slate-400">Media</span>
+                <span id="app-gauge-val" class="text-2xl font-extrabold font-mono text-white leading-none mt-0.5">65%</span>
+                <span id="app-gauge-badge" class="mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300">Ideal</span>
+              </div>
+            </div>
+
+            <div class="flex-1 space-y-2 text-[11px]">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400">Batas Siram</span>
+                <span id="app-thresh-val" class="font-mono font-bold text-emerald-400">&lt; 45%</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400">Status Relay</span>
+                <span id="app-relay-val" class="font-mono font-bold text-slate-200">OFF (Siaga)</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400">Kedalaman Sensor</span>
+                <span id="app-depth-val" class="font-mono font-bold text-emerald-300">5.0 cm (Ideal)</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400">Nilai ADC GPIO 4</span>
+                <span id="app-adc-val" class="font-mono font-bold text-slate-300">1932</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pilihan Profil Bibit & Batas Ambang -->
+          <div class="rounded-2xl bg-slate-950/92 border border-slate-800 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Profil Jenis Bibit</span>
+              <span class="text-[10px] text-emerald-400 font-semibold">Otomatis Sesuai Kebutuhan Air</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button data-profile="cabai" data-th="45" data-name="Bibit Cabai / Sayuran" type="button" class="prof-btn p-2 rounded-xl border border-emerald-500 bg-emerald-500/15 text-left transition">
+                <p class="text-[10px] font-bold text-white leading-tight">Bibit Cabai / Sayuran</p>
+                <p class="text-[10px] font-mono text-emerald-400 mt-0.5">Batas 45%</p>
+              </button>
+              <button data-profile="hias" data-th="40" data-name="Bibit Tanaman Hias" type="button" class="prof-btn p-2 rounded-xl border border-slate-800 bg-slate-900 hover:border-slate-600 text-left transition">
+                <p class="text-[10px] font-bold text-slate-200 leading-tight">Bibit Tanaman Hias</p>
+                <p class="text-[10px] font-mono text-slate-400 mt-0.5">Batas 40%</p>
+              </button>
+              <button data-profile="sukulen" data-th="25" data-name="Bibit Sukulen" type="button" class="prof-btn p-2 rounded-xl border border-slate-800 bg-slate-900 hover:border-slate-600 text-left transition">
+                <p class="text-[10px] font-bold text-slate-200 leading-tight">Bibit Sukulen</p>
+                <p class="text-[10px] font-mono text-slate-400 mt-0.5">Batas 25%</p>
+              </button>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[11px] mb-1">
+                <label for="app-th-slider" class="text-slate-300 font-medium">Batas Ambang Kelembapan</label>
+                <span id="app-th-slider-txt" class="font-mono font-bold text-emerald-400">45%</span>
+              </div>
+              <input id="app-th-slider" type="range" min="15" max="75" value="45" class="w-full eco-slider" />
+            </div>
+          </div>
+
+          <!-- Kontrol Penyiraman & Tandon -->
+          <div class="rounded-2xl bg-slate-950/92 border border-slate-800 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Kendali Pompa Mini 5V</span>
+              <div class="flex p-0.5 bg-slate-900 rounded-lg border border-slate-800">
+                <button id="app-mode-auto" type="button" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-emerald-600 text-white transition">Otomatis</button>
+                <button id="app-mode-manual" type="button" class="px-2.5 py-1 rounded-md text-[10px] font-bold text-slate-400 hover:text-white transition">Manual</button>
+              </div>
+            </div>
+
+            <button id="app-btn-water" type="button" class="w-full py-3 px-4 rounded-xl font-bold text-xs text-slate-950 bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-teal-200 active:scale-[0.99] transition shadow-lg shadow-emerald-500/20 disabled:opacity-40 disabled:cursor-not-allowed">
+              Siram Manual Sekarang (4 Detik)
+            </button>
+
+            <div class="pt-1">
+              <div class="flex items-center justify-between text-[11px] mb-1">
+                <span class="text-slate-400">Kapasitas Tandon Air</span>
+                <span id="app-tank-txt" class="font-mono font-bold text-sky-400">850 / 1000 ml (85%)</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden mb-2">
+                <div id="app-tank-bar" class="h-full bg-gradient-to-r from-sky-500 to-cyan-400 transition-all duration-300" style="width: 85%"></div>
+              </div>
+              <button id="app-btn-refill" type="button" class="w-full py-2 rounded-xl text-[11px] font-bold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 transition">
+                Isi Ulang Tandon ke 1000 ml
+              </button>
+            </div>
+          </div>
+
+          <!-- Estimasi Penghematan Air -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="rounded-xl bg-slate-950/92 border border-slate-800 p-2.5 text-center">
+              <p class="text-[10px] text-slate-400">Siklus Hari Ini</p>
+              <p id="eco-count" class="text-base font-extrabold font-mono text-white mt-0.5">2x</p>
+              <p class="text-[9px] text-emerald-400">Terukur</p>
+            </div>
+            <div class="rounded-xl bg-slate-950/92 border border-slate-800 p-2.5 text-center">
+              <p class="text-[10px] text-slate-400">Air Terpakai</p>
+              <p id="eco-ml" class="text-base font-extrabold font-mono text-sky-400 mt-0.5">120 ml</p>
+              <p class="text-[9px] text-slate-500">60 ml / siklus</p>
+            </div>
+            <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/35 p-2.5 text-center">
+              <p class="text-[10px] text-emerald-300">Hemat Air</p>
+              <p id="eco-saved" class="text-base font-extrabold font-mono text-emerald-400 mt-0.5">52%</p>
+              <p class="text-[9px] text-emerald-300/80">vs Siram Manual</p>
+            </div>
+          </div>
+
+          <!-- Riwayat Aktivitas Real-Time -->
+          <div class="rounded-2xl bg-slate-950/92 border border-slate-800 p-3">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-[11px] font-bold text-white">Riwayat Aktivitas Real-Time</h4>
+              <span class="text-[10px] font-mono text-slate-500">Log ESP32</span>
+            </div>
+            <ul id="app-log-list" class="space-y-1.5 max-h-44 overflow-y-auto dark-scroll pr-1"></ul>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== SCRIPT UTAMA ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. DATA 6 ELEMEN UTAMA (100% SESUAI PROPOSAL IOT SMART GARDEN)
+     * =========================================================================
+     */
+    const MODULE_SPECS = {
+      esp32: {
+        key: 'esp32',
+        badge: 'ESP32',
+        name: 'ESP32-S3 / ESP32-C3',
+        category: 'Mikrokontroler Wi-Fi',
+        desc: 'Otak utama sistem penyiraman otomatis. Membaca data analog kelembapan media tanam, membandingkannya dengan batas ambang, mengaktifkan sakelar relay saat tanah kering, dan mengirim status secara real-time melalui jaringan Wi-Fi ke aplikasi HP.',
+        tips: 'Hubungkan ke jalur daya +5V yang stabil dari PCB distribusi daya. Gunakan pin 3.3V dari ESP32 untuk menyuplai sensor kapasitif agar pembacaan ADC lebih stabil.',
+        pins: [
+          { pin: 'Pin 5V', desc: 'Masukan daya utama +5V dari Adaptor/PCB Daya' },
+          { pin: 'Pin GND', desc: 'Jalur ground bersama seluruh rangkaian' },
+          { pin: 'Pin 3.3V', desc: 'Suplai tegangan 3,3V stabil ke Sensor Kapasitif' },
+          { pin: 'GPIO 4 (ADC)', desc: 'Membaca sinyal analog (AOUT) kelembapan tanah' },
+          { pin: 'GPIO 5 (OUT)', desc: 'Mengirim sinyal kontrol ON/OFF ke Modul Relay 5V' }
+        ]
+      },
+      soil: {
+        key: 'soil',
+        badge: 'SOIL',
+        name: 'Capacitive Soil Moisture Sensor v1.2',
+        category: 'Sensor Kelembapan Media Tanam',
+        desc: 'Sensor kelembapan tanah tipe kapasitif anti-korosi berbentuk pelat datar hitam. Mengukur kadar air berdasarkan perubahan kapasitansi tanpa aliran arus langsung ke tanah, sehingga jauh lebih awet dibanding sensor resistif biasa.',
+        tips: 'Tancapkan pelat sensor sedalam 4–6 cm di zona akar bibit dan JANGAN melebihi garis putih batas maksimum agar komponen elektronik SMD di bagian atas tetap kering.',
+        pins: [
+          { pin: 'VCC', desc: 'Suplai daya 3,3V dari ESP32 (Kabel Oranye)' },
+          { pin: 'GND', desc: 'Ground dari ESP32 (Kabel Abu-abu)' },
+          { pin: 'AOUT', desc: 'Keluaran sinyal analog ke ESP32 GPIO 4 (Kabel Ungu)' }
+        ]
+      },
+      relay: {
+        key: 'relay',
+        badge: 'RELAY',
+        name: 'Modul Relay 1 Channel 5V',
+        category: 'Sakelar Elektronik Pompa',
+        desc: 'Sakelar elektromagnetik yang memisahkan rangkaian kontrol ESP32 dengan jalur arus pompa air mini. Dilengkapi LED merah (indikator daya) dan LED hijau (menyala saat kontak relay aktif mengalirkan arus ke pompa).',
+        tips: 'Gunakan terminal COM dan NO (Normally Open) agar pompa dalam keadaan mati secara default saat alat pertama kali dinyalakan atau saat terjadi gangguan daya.',
+        pins: [
+          { pin: 'VCC / GND', desc: 'Daya modul relay +5V & GND dari Adaptor' },
+          { pin: 'IN', desc: 'Sinyal kontrol ON/OFF dari ESP32 GPIO 5 (Kabel Biru)' },
+          { pin: 'COM', desc: 'Masukan arus +5V dari Adaptor untuk pompa' },
+          { pin: 'NO', desc: 'Keluaran +5V menuju kabel merah (+) Pompa Mini saat aktif' },
+          { pin: 'NC', desc: 'Tidak digunakan (Normally Closed)' }
+        ]
+      },
+      pump: {
+        key: 'pump',
+        badge: 'POMPA',
+        name: 'Pompa Air Mini Submersible 5V DC',
+        category: 'Aktuator Pengalir Air + Selang',
+        desc: 'Pompa air mini celup 5V DC yang ditempatkan di dasar tandon air transparan. Mengalirkan air secara terukur melalui selang silikon menuju permukaan media tanam bibit saat relay aktif.',
+        tips: 'Posisikan tandon air sedikit lebih rendah dari bibit (desain anti-siphon) agar air tidak terus menetes akibat gravitasi setelah pompa berhenti, dan pastikan pompa tidak menyala saat tandon kosong.',
+        pins: [
+          { pin: 'Kabel Merah (+)', desc: 'Terhubung ke terminal NO Modul Relay (Kabel Hijau-Terang)' },
+          { pin: 'Kabel Hitam (-)', desc: 'Terhubung kembali ke GND Adaptor (Kabel Hitam-Biru)' }
+        ]
+      },
+      power: {
+        key: 'power',
+        badge: '5V 2A',
+        name: 'Adaptor 5V 2A + PCB Distribusi Daya',
+        category: 'Catu Daya Paralel Stabil',
+        desc: 'Sumber daya utama 5V arus 2 Ampere yang disalurkan melalui PCB distribusi daya paralel (+5V dan GND) dilengkapi kapasitor penstabil. Memastikan ESP32 tidak mengalami restart saat pompa air mulai menarik arus.',
+        tips: 'Jangan mengambil daya pompa langsung dari pin 5V papan ESP32. Selalu cabang jalur +5V dan GND secara paralel dari PCB distribusi daya agar sistem stabil.',
+        pins: [
+          { pin: 'Rail +5V (Paralel)', desc: 'Menyuplai ESP32 5V, Relay VCC, dan Relay COM' },
+          { pin: 'Rail GND (Paralel)', desc: 'Ground bersama untuk ESP32, Relay GND, dan Pompa (-)' }
+        ]
+      },
+      casing: {
+        key: 'casing',
+        badge: 'ECO',
+        name: 'Casing Elektronik Daur Ulang',
+        category: 'Pelindung Ramah Lingkungan',
+        desc: 'Wadah pelindung komponen elektronik berbahan wadah bekas layak pakai yang dibersihkan dan diberi label identitas "IoT Smart Garden". Melindungi ESP32, Relay, dan PCB daya dari cipratan air dan debu.',
+        tips: 'Buat lubang jalur kabel kecil di bagian belakang casing dan posisikan casing terpisah dari area siraman agar seluruh rangkaian elektronik tetap kering dan rapi.',
+        pins: [
+          { pin: 'Tutup Pelindung', desc: 'Menutup komponen dari cipratan air (transparan di Mode X-Ray)' },
+          { pin: 'Dudukan PCB', desc: 'Menjaga posisi ESP32, Relay, dan PCB Daya tetap rapi tanpa longgar' }
+        ]
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 2. DATA 11 JALUR KABEL 3D (DENGAN WARNA, FUNGSI & TIPS PEMASANGAN)
+     * =========================================================================
+     */
+    const WIRE_SPECS = [
+      {
+        id: 'w1', num: 1,
+        name: 'Daya Utama ESP32',
+        colorName: 'Merah', colorHex: '#ef4444', threeColor: 0xef4444,
+        from: ['power', 'OUT_5V_ESP'], to: ['esp32', 'V5'],
+        fromLabel: 'Adaptor +5V', toLabel: 'ESP32 Pin 5V',
+        type: 'power', lift: 0.14,
+        func: 'Menyalurkan tegangan listrik +5V dari adaptor untuk menyalakan mikrokontroler ESP32.',
+        tips: 'Pastikan kabel merah tidak tertukar dengan jalur ground agar modul ESP32 tidak rusak.'
+      },
+      {
+        id: 'w2', num: 2,
+        name: 'Ground Utama ESP32',
+        colorName: 'Hitam', colorHex: '#64748b', threeColor: 0x475569,
+        from: ['power', 'OUT_GND_ESP'], to: ['esp32', 'GND1'],
+        fromLabel: 'Adaptor GND', toLabel: 'ESP32 Pin GND',
+        type: 'gnd', lift: 0.10,
+        func: 'Menghubungkan kutub negatif (ground) adaptor dengan ESP32 sebagai referensi tegangan 0V.',
+        tips: 'Seluruh modul dalam rangkaian wajib berbagi jalur ground bersama (common ground).'
+      },
+      {
+        id: 'w3', num: 3,
+        name: 'Suplai 3,3V Stabil Sensor',
+        colorName: 'Oranye', colorHex: '#f97316', threeColor: 0xf97316,
+        from: ['esp32', 'V33'], to: ['soil', 'VCC'],
+        fromLabel: 'ESP32 Pin 3.3V', toLabel: 'Sensor Kapasitif Pin VCC',
+        type: 'soil', lift: 0.22,
+        func: 'Memberikan tegangan 3,3V yang stabil ke sensor kelembapan tanah kapasitif.',
+        tips: 'Menggunakan 3,3V membuat sinyal keluaran sensor sesuai dengan batas aman pembacaan analog ESP32.'
+      },
+      {
+        id: 'w4', num: 4,
+        name: 'Ground Sensor Kapasitif',
+        colorName: 'Abu-abu', colorHex: '#94a3b8', threeColor: 0x94a3b8,
+        from: ['esp32', 'GND2'], to: ['soil', 'GND'],
+        fromLabel: 'ESP32 Pin GND', toLabel: 'Sensor Kapasitif Pin GND',
+        type: 'gnd', lift: 0.17,
+        func: 'Melengkapi sirkuit daya negatif untuk sensor kelembapan tanah.',
+        tips: 'Pastikan konektor 3-pin pada kepala sensor terpasang kencang agar angka pembacaan tidak melompat.'
+      },
+      {
+        id: 'w5', num: 5,
+        name: 'Sinyal Analog Kelembapan Tanah',
+        colorName: 'Ungu', colorHex: '#a855f7', threeColor: 0xa855f7,
+        from: ['soil', 'AOUT'], to: ['esp32', 'GPIO4'],
+        fromLabel: 'Sensor Kapasitif Pin AOUT', toLabel: 'ESP32 Pin GPIO 4',
+        type: 'soil', lift: 0.26,
+        func: 'Mengirimkan data tingkat kelembapan media tanam dalam bentuk tegangan analog ke ESP32.',
+        tips: 'Gunakan pin yang mendukung fitur ADC (seperti GPIO 4 pada ESP32-S3/C3) dan lakukan kalibrasi nilai kering-basah.'
+      },
+      {
+        id: 'w6', num: 6,
+        name: 'Daya Modul Relay 5V',
+        colorName: 'Merah Muda', colorHex: '#f472b6', threeColor: 0xf472b6,
+        from: ['power', 'OUT_5V_REL'], to: ['relay', 'VCC'],
+        fromLabel: 'Adaptor +5V', toLabel: 'Relay 5V Pin VCC',
+        type: 'power', lift: 0.13,
+        func: 'Menyuplai daya +5V untuk menggerakkan kumparan elektromagnetik di dalam modul relay.',
+        tips: 'Ambil langsung dari rail +5V PCB distribusi daya agar arus tarikan kumparan relay stabil.'
+      },
+      {
+        id: 'w7', num: 7,
+        name: 'Ground Modul Relay 5V',
+        colorName: 'Hitam-Gelap', colorHex: '#334155', threeColor: 0x334155,
+        from: ['power', 'OUT_GND_REL'], to: ['relay', 'GND'],
+        fromLabel: 'Adaptor GND', toLabel: 'Relay 5V Pin GND',
+        type: 'gnd', lift: 0.09,
+        func: 'Menghubungkan jalur ground modul relay ke ground bersama adaptor.',
+        tips: 'Jika ground relay tidak tersambung dengan ground ESP32, sinyal kontrol pada pin IN tidak akan terbaca.'
+      },
+      {
+        id: 'w8', num: 8,
+        name: 'Sinyal Kontrol Sakelar ON/OFF',
+        colorName: 'Biru', colorHex: '#38bdf8', threeColor: 0x38bdf8,
+        from: ['esp32', 'GPIO5'], to: ['relay', 'IN'],
+        fromLabel: 'ESP32 Pin GPIO 5', toLabel: 'Relay 5V Pin IN',
+        type: 'relayCtrl', lift: 0.20,
+        func: 'Mengirim perintah dari ESP32 untuk menyalakan atau mematikan sakelar relay pompa air.',
+        tips: 'Perhatikan tipe modul relay (Active LOW atau Active HIGH) saat menulis logika kode penyiraman di ESP32.'
+      },
+      {
+        id: 'w9', num: 9,
+        name: 'Jalur Masuk Arus Pompa',
+        colorName: 'Kuning-Merah', colorHex: '#f59e0b', threeColor: 0xf59e0b,
+        from: ['power', 'OUT_5V_PUMP'], to: ['relay', 'COM'],
+        fromLabel: 'Adaptor +5V', toLabel: 'Relay Terminal COM',
+        type: 'pump', lift: 0.15,
+        func: 'Mengalirkan arus +5V dari adaptor menuju terminal tengah (Common) sakelar relay.',
+        tips: 'Kencangkan sekrup terminal COM dengan obeng kecil dan pastikan tidak ada serabut tembaga yang menyentuh terminal sebelahnya.'
+      },
+      {
+        id: 'w10', num: 10,
+        name: 'Jalur Keluar ke Pompa saat Aktif',
+        colorName: 'Hijau-Terang', colorHex: '#4ade80', threeColor: 0x4ade80,
+        from: ['relay', 'NO'], to: ['pump', 'POS'],
+        fromLabel: 'Relay Terminal NO', toLabel: 'Pompa Mini (+) Merah',
+        type: 'pump', lift: 0.24,
+        func: 'Menyalurkan arus +5V dari terminal Normally Open ke kutub positif pompa hanya ketika relay aktif.',
+        tips: 'Memasang pada terminal NO memastikan pompa langsung mati otomatis jika daya sistem terputus.'
+      },
+      {
+        id: 'w11', num: 11,
+        name: 'Jalur Balik Ground Pompa',
+        colorName: 'Hitam-Biru', colorHex: '#3b82f6', threeColor: 0x2563eb,
+        from: ['pump', 'NEG'], to: ['power', 'OUT_GND_PUMP'],
+        fromLabel: 'Pompa Mini (-) Hitam', toLabel: 'Adaptor GND',
+        type: 'pump', lift: 0.12,
+        func: 'Menutup rangkaian listrik pompa air mini kembali menuju jalur ground adaptor 5V.',
+        tips: 'Bungkus sambungan kabel pompa dengan isolasi atau heat-shrink agar terlindung dari kelembapan di sekitar tandon.'
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 3. DATA 7 SIMULASI KONDISI LAPANGAN (BAHASA BERSIH & MUDAH DIPAHAMI)
+     * =========================================================================
+     */
+    const CASE_DATA = {
+      ideal: {
+        tag: '01 • SIAGA',
+        title: 'Kondisi Ideal (Siaga)',
+        what: 'Kelembapan media tanam berada di 65% (di atas ambang batas 45%). Sensor kapasitif melaporkan tanah cukup lembap, sehingga ESP32 menjaga Modul Relay tetap OFF dan pompa dalam keadaan siaga.',
+        benefit: 'Bibit menerima kadar air yang pas tanpa kelebihan air, sekaligus menghemat konsumsi listrik dan persediaan air di tandon.'
+      },
+      dry: {
+        tag: '02 • OTOMATIS',
+        title: 'Tanah Kering (Siram Otomatis)',
+        what: 'Media tanam mengering hingga 32% (di bawah ambang batas). ESP32 langsung mengirim sinyal melalui kabel biru (GPIO 5) untuk mengaktifkan Relay 5V, menyalakan pompa selama 4 detik (60 ml) hingga media kembali lembap.',
+        benefit: 'Mencegah bibit muda layu akibat terlambat disiram meskipun pemilik sedang beraktivitas di luar rumah.'
+      },
+      cooldown: {
+        tag: '03 • JEDA RESAP',
+        title: 'Jeda Resap Air (Anti Genangan)',
+        what: 'Tepat setelah penyiraman selesai, sistem mengaktifkan waktu jeda selama beberapa saat sebelum membaca sensor kembali. Selama jeda ini, pompa ditahan OFF agar air turun merata.',
+        benefit: 'Memberi waktu air meresap hingga ke akar serabut bibit bagian bawah sehingga tidak terjadi penyiraman beruntun yang memicu busuk akar.'
+      },
+      manual: {
+        tag: '04 • MANUAL',
+        title: 'Siram Manual (Aplikasi)',
+        what: 'Pengguna menekan tombol Siram Manual pada aplikasi HP yang terhubung Wi-Fi. ESP32 menerima perintah secara real-time dan langsung menyalakan Relay serta Pompa Mini selama 4 detik.',
+        benefit: 'Memudahkan perawatan tambahan seperti saat ingin melembapkan media tanam atau memberikan nutrisi cair sesuai keinginan.'
+      },
+      failsafe: {
+        tag: '05 • PENGAMAN',
+        title: 'Sensor Tercabut (Pengaman Otomatis)',
+        what: 'Sensor terangkat keluar dari media tanam sehingga pembacaan sinyal analog jatuh ke nilai ekstrem (error). ESP32 mendeteksi kejanggalan, mengunci Relay tetap OFF, dan menampilkan peringatan di aplikasi.',
+        benefit: 'Melindungi bibit dan area sekitar dari genangan air atau luapan yang tidak terkendali saat sensor tidak sengaja tersenggol atau terlepas.'
+      },
+      empty: {
+        tag: '06 • PROTEKSI',
+        title: 'Air Tandon Habis (Anti Pompa Kering)',
+        what: 'Volume air pada tandon turun mencapai 5%. Sistem memblokir perintah penyalaan pompa air mini dan mengirimkan notifikasi agar pengguna segera mengisi ulang tandon.',
+        benefit: 'Mencegah motor pompa submersible menyala tanpa air (dry-run) yang dapat membuat komponen cepat panas dan rusak.'
+      },
+      offline: {
+        tag: '07 • MANDIRI',
+        title: 'Wi-Fi Terputus (Mode Mandiri)',
+        what: 'Sambungan jaringan Wi-Fi terputus sehingga kontrol dari aplikasi HP sementara nonaktif. Namun logika pembacaan sensor dan pemicu relay di dalam ESP32 tetap berjalan mandiri secara lokal.',
+        benefit: 'Bibit tanaman tetap disiram secara otomatis ketika tanah mengering walaupun koneksi internet rumah sedang mengalami gangguan.'
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 4. STATE SISTEM TERPUSAT
+     * =========================================================================
+     */
+    const State = {
+      viewMode: 'assembled',        // assembled | depth | xray | exploded | wiring
+      containerType: 'pot',         // pot | polybag
+      sensorDepthCm: 5.0,           // 1.0 .. 8.0 cm
+      selectedType: null,           // 'module' | 'wire' | null
+      selectedId: null,             // moduleKey atau wireId
+      activeCase: 'ideal',
+      profile: 'cabai',
+      profileName: 'Bibit Cabai / Sayuran',
+      soilMoisture: 65,             // 0..100%
+      threshold: 45,                // %
+      autoMode: true,
+      wifiOnline: true,
+      isWatering: false,
+      wateringTrigger: 'Otomatis',
+      wateringDuration: 4.0,
+      wateringLeft: 0,
+      wateringStartSoil: 65,
+      cooldownDuration: 7.0,
+      cooldownLeft: 0,
+      failSafe: false,
+      tankEmpty: false,
+      tankMl: 850,
+      tankMaxMl: 1000,
+      dryingSim: false,
+      dryingTarget: 32,
+      todayCount: 2,
+      todayWaterMl: 120,
+      logs: [
+        { time: '11:40:12', trigger: 'Otomatis', ml: 60, note: 'Media 40% → 60% (Ideal)', type: 'auto' },
+        { time: '07:10:05', trigger: 'Otomatis', ml: 60, note: 'Media 42% → 62% (Ideal)', type: 'auto' }
+      ]
+    };
+
+    /**
+     * =========================================================================
+     * 5. REFERENSI DOM & FUNGSI UTILITAS UI
+     * =========================================================================
+     */
+    const DOM = {
+      hdrWifiBadge: document.getElementById('hdr-wifi-badge'),
+      hdrWifiDot: document.getElementById('hdr-wifi-dot'),
+      hdrWifiText: document.getElementById('hdr-wifi-text'),
+      hdrPumpBadge: document.getElementById('hdr-pump-badge'),
+      hdrPumpDot: document.getElementById('hdr-pump-dot'),
+      hdrPumpText: document.getElementById('hdr-pump-text'),
+      mobTab3D: document.getElementById('mob-tab-3d'),
+      mobTabPanel: document.getElementById('mob-tab-panel'),
+      section3D: document.getElementById('section-3d'),
+      sectionPanel: document.getElementById('section-panel'),
+      btnContPot: document.getElementById('btn-cont-pot'),
+      btnContPolybag: document.getElementById('btn-cont-polybag'),
+      hudSoil: document.getElementById('hud-soil'),
+      hudRelay: document.getElementById('hud-relay'),
+      hudTank: document.getElementById('hud-tank'),
+      hudAlertPill: document.getElementById('hud-alert-pill'),
+      hudAlertText: document.getElementById('hud-alert-text'),
+      depthPanel: document.getElementById('depth-overlay-panel'),
+      depthSlider: document.getElementById('depth-slider'),
+      depthCmBadge: document.getElementById('depth-cm-badge'),
+      depthStatusBox: document.getElementById('depth-status-box'),
+      depthStatusTitle: document.getElementById('depth-status-title'),
+      depthStatusDesc: document.getElementById('depth-status-desc'),
+      hoverTooltip: document.getElementById('hover-tooltip'),
+      navHint: document.getElementById('nav-hint'),
+      fcCard: document.getElementById('floating-inspect-card'),
+      fcBadge: document.getElementById('fc-badge'),
+      fcCat: document.getElementById('fc-cat'),
+      fcTitle: document.getElementById('fc-title'),
+      fcBody: document.getElementById('fc-body'),
+      fcBtnClose: document.getElementById('fc-btn-close'),
+      sidebarWireList: document.getElementById('sidebar-wire-list'),
+      sidebarModList: document.getElementById('sidebar-module-list'),
+      caseInfoTag: document.getElementById('case-info-tag'),
+      caseInfoTitle: document.getElementById('case-info-title'),
+      caseInfoWhat: document.getElementById('case-info-what'),
+      caseInfoBenefit: document.getElementById('case-info-benefit'),
+      caseCdWrap: document.getElementById('case-cd-wrap'),
+      caseCdBar: document.getElementById('case-cd-bar'),
+      caseCdText: document.getElementById('case-cd-text'),
+      btnSkipCd: document.getElementById('btn-skip-cd'),
+      // App Tab
+      appBanner: document.getElementById('app-banner'),
+      appWifiDot: document.getElementById('app-wifi-dot'),
+      appWifiText: document.getElementById('app-wifi-text'),
+      appPumpPill: document.getElementById('app-pump-pill'),
+      appPlantTitle: document.getElementById('app-plant-title'),
+      appModeLabel: document.getElementById('app-mode-label'),
+      appOfflineBox: document.getElementById('app-offline-box'),
+      appGaugeArc: document.getElementById('app-gauge-arc'),
+      appGaugeVal: document.getElementById('app-gauge-val'),
+      appGaugeBadge: document.getElementById('app-gauge-badge'),
+      appThreshVal: document.getElementById('app-thresh-val'),
+      appRelayVal: document.getElementById('app-relay-val'),
+      appDepthVal: document.getElementById('app-depth-val'),
+      appAdcVal: document.getElementById('app-adc-val'),
+      appThSlider: document.getElementById('app-th-slider'),
+      appThSliderTxt: document.getElementById('app-th-slider-txt'),
+      appModeAuto: document.getElementById('app-mode-auto'),
+      appModeManual: document.getElementById('app-mode-manual'),
+      appBtnWater: document.getElementById('app-btn-water'),
+      appTankTxt: document.getElementById('app-tank-txt'),
+      appTankBar: document.getElementById('app-tank-bar'),
+      appBtnRefill: document.getElementById('app-btn-refill'),
+      ecoCount: document.getElementById('eco-count'),
+      ecoMl: document.getElementById('eco-ml'),
+      ecoSaved: document.getElementById('eco-saved'),
+      appLogList: document.getElementById('app-log-list'),
+      toastContainer: document.getElementById('toast-container')
+    };
+
+    function showToast(msg, tone = 'emerald') {
+      const palette = {
+        emerald: 'bg-emerald-600/95 text-white border-emerald-400/50',
+        cyan: 'bg-cyan-600/95 text-white border-cyan-400/50',
+        amber: 'bg-amber-600/95 text-white border-amber-400/50',
+        red: 'bg-red-600/95 text-white border-red-400/50'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border text-xs font-semibold shadow-xl backdrop-blur-md transition-all duration-300 translate-y-2 opacity-0 ${palette[tone] || palette.emerald}`;
+      el.textContent = msg;
+      DOM.toastContainer.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function nowStr() {
+      return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function addLog(trigger, ml, note, type = 'auto') {
+      State.logs.unshift({ time: nowStr(), trigger, ml, note, type });
+      if (State.logs.length > 14) State.logs.pop();
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const cls = {
+        auto: 'bg-emerald-500/20 text-emerald-300',
+        manual: 'bg-purple-500/20 text-purple-300',
+        warn: 'bg-amber-500/20 text-amber-300',
+        err: 'bg-red-500/20 text-red-300',
+        info: 'bg-sky-500/20 text-sky-300'
+      };
+      DOM.appLogList.innerHTML = State.logs.map((l) => `
+        <li class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px]">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${cls[l.type] || cls.info}">${l.trigger}</span>
+              <span class="text-[9px] font-mono text-slate-500">${l.time}</span>
+            </div>
+            <p class="text-[10px] text-slate-300 mt-0.5 truncate">${l.note}</p>
+          </div>
+          <div class="shrink-0 font-mono text-[10px] font-bold ${l.ml > 0 ? 'text-sky-400' : 'text-slate-500'}">
+            ${l.ml > 0 ? '+' + l.ml + ' ml' : 'INFO'}
+          </div>
+        </li>
+      `).join('');
+    }
+
+    function getDepthEvaluation(cm) {
+      if (cm < 3.5) {
+        return {
+          status: 'shallow',
+          short: 'Dangkal',
+          title: 'Terlalu Dangkal (< 3,5 cm)',
+          desc: 'Ujung sensor hanya membaca lapisan permukaan tanah yang cepat mengering, sehingga kurang mencerminkan kelembapan di zona akar bibit.',
+          boxCls: 'p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/45 text-[11px]',
+          titleCls: 'font-bold text-amber-300',
+          badgeCls: 'px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-mono font-bold text-[11px]'
+        };
+      }
+      if (cm > 6.5) {
+        return {
+          status: 'deep',
+          short: 'Terlalu Dalam',
+          title: 'Terlalu Dalam (> 6,5 cm — Risiko Basah)',
+          desc: 'Garis putih batas tanam terbenam di bawah tanah. Bagian komponen elektronik atas sensor berisiko terkena air siraman dan mengalami korsleting.',
+          boxCls: 'p-2.5 rounded-xl bg-red-500/15 border border-red-500/50 text-[11px]',
+          titleCls: 'font-bold text-red-300',
+          badgeCls: 'px-2 py-0.5 rounded-md bg-red-500/20 text-red-300 font-mono font-bold text-[11px]'
+        };
+      }
+      return {
+        status: 'ideal',
+        short: 'Ideal',
+        title: 'Kedalaman Ideal (4 – 6 cm)',
+        desc: 'Pelat sensor tepat berada di zona akar bibit untuk pembacaan akurat, sementara komponen elektronik di atas garis putih tetap kering dan aman.',
+        boxCls: 'p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-[11px]',
+        titleCls: 'font-bold text-emerald-300',
+        badgeCls: 'px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-mono font-bold text-[11px]'
+      };
+    }
+
+    /**
+     * =========================================================================
+     * 6. LOGIKA KONTROL PENYIRAMAN & 7 SKENARIO KONDISI
+     * =========================================================================
+     */
+    function startWatering(trigger = 'Manual') {
+      if (State.failSafe) {
+        showToast('Pengaman Aktif: Sensor tercabut, pompa dikunci OFF.', 'red');
+        return;
+      }
+      if (State.tankEmpty || State.tankMl <= 60) {
+        State.tankEmpty = true;
+        showToast('Proteksi Aktif: Air tandon hampir habis (5%). Isi ulang tandon.', 'red');
+        updateAllUI();
+        return;
+      }
+      if (State.isWatering) return;
+      if (trigger === 'Otomatis' && State.cooldownLeft > 0) return;
+
+      State.isWatering = true;
+      State.dryingSim = false;
+      State.wateringTrigger = trigger;
+      State.wateringLeft = State.wateringDuration;
+      State.wateringStartSoil = Math.round(State.soilMoisture);
+
+      showToast(
+        trigger === 'Otomatis'
+          ? 'Tanah kering terdeteksi — Relay 5V & Pompa aktif otomatis selama 4 detik.'
+          : 'Penyiraman manual dari aplikasi aktif selama 4 detik.',
+        'emerald'
+      );
+      updateAllUI();
+    }
+
+    function stopWatering(aborted = false, reason = '') {
+      if (!State.isWatering) return;
+      State.isWatering = false;
+      State.wateringLeft = 0;
+
+      if (!aborted) {
+        State.todayCount += 1;
+        State.todayWaterMl += 60;
+        const endM = Math.round(State.soilMoisture);
+        addLog(
+          State.wateringTrigger,
+          60,
+          `Media ${State.wateringStartSoil}% → ${endM}%`,
+          State.wateringTrigger === 'Otomatis' ? 'auto' : 'manual'
+        );
+        State.cooldownLeft = State.cooldownDuration;
+        showToast('Penyiraman selesai. Masuk fase Jeda Resap Air (Anti Genangan).', 'cyan');
+      } else {
+        addLog('Pengaman', 0, reason || 'Pompa dihentikan otomatis', 'err');
+      }
+      updateAllUI();
+    }
+
+    function refillTank() {
+      State.tankMl = State.tankMaxMl;
+      State.tankEmpty = false;
+      addLog('Tandon', 0, 'Air tandon diisi ulang penuh (1000 ml)', 'info');
+      showToast('Air tandon diisi ulang penuh (1000 ml).', 'cyan');
+      updateAllUI();
+    }
+
+    function runCaseScenario(caseKey) {
+      const info = CASE_DATA[caseKey];
+      if (!info) return;
+
+      State.activeCase = caseKey;
+      document.querySelectorAll('.case-btn').forEach((b) => {
+        const active = b.dataset.case === caseKey;
+        b.classList.toggle('ring-2', active);
+        b.classList.toggle('ring-emerald-400', active);
+        b.classList.toggle('bg-emerald-500/15', active);
+      });
+
+      DOM.caseInfoTag.textContent = info.tag;
+      DOM.caseInfoTitle.textContent = info.title;
+      DOM.caseInfoWhat.textContent = info.what;
+      DOM.caseInfoBenefit.textContent = info.benefit;
+
+      // Reset flag sementara
+      if (State.isWatering) {
+        State.isWatering = false;
+        State.wateringLeft = 0;
+      }
+      State.dryingSim = false;
+      State.failSafe = false;
+      State.cooldownLeft = 0;
+      State.wifiOnline = true;
+      if (State.tankMl < 250) {
+        State.tankMl = 850;
+        State.tankEmpty = false;
+      }
+
+      switch (caseKey) {
+        case 'ideal':
+          State.soilMoisture = 65;
+          State.autoMode = true;
+          State.tankEmpty = false;
+          addLog('Kondisi', 0, 'Kondisi Ideal: kelembapan 65%, pompa siaga', 'info');
+          showToast('Kondisi Ideal: Kelembapan 65%, pompa dalam keadaan siaga.', 'emerald');
+          break;
+
+        case 'dry':
+          State.autoMode = true;
+          State.soilMoisture = Math.max(State.threshold + 4, 49);
+          State.dryingSim = true;
+          State.dryingTarget = Math.min(32, State.threshold - 10);
+          addLog('Kondisi', 0, 'Media tanam mengering menuju 32%', 'warn');
+          showToast('Media tanam mengering ke 32% → memicu penyiraman otomatis...', 'amber');
+          break;
+
+        case 'cooldown':
+          State.autoMode = true;
+          State.soilMoisture = 52;
+          State.cooldownLeft = State.cooldownDuration;
+          addLog('Jeda Resap', 0, 'Fase tunggu resap air aktif mencegah genangan', 'warn');
+          showToast('Jeda Resap Air aktif: pompa menunggu air meresap ke akar bibit.', 'cyan');
+          break;
+
+        case 'manual':
+          State.soilMoisture = 58;
+          startWatering('Manual');
+          break;
+
+        case 'failsafe':
+          State.failSafe = true;
+          addLog('Pengaman', 0, 'Sensor tercabut terdeteksi — Pompa dikunci OFF', 'err');
+          showToast('Pengaman Otomatis: Sensor tercabut! Pompa dikunci OFF.', 'red');
+          break;
+
+        case 'empty':
+          State.tankMl = 50; // 5%
+          State.tankEmpty = true;
+          State.soilMoisture = 34;
+          addLog('Proteksi', 0, 'Air tandon 5% — Pompa dicegah menyala kering', 'err');
+          showToast('Air tandon habis (5%) — Proteksi Anti Pompa Kering aktif.', 'red');
+          break;
+
+        case 'offline':
+          State.wifiOnline = false;
+          State.autoMode = true;
+          State.soilMoisture = Math.max(State.threshold + 3, 48);
+          State.dryingSim = true;
+          State.dryingTarget = Math.min(33, State.threshold - 8);
+          addLog('Mandiri', 0, 'Wi-Fi terputus — ESP32 tetap berjalan otomatis lokal', 'warn');
+          showToast('Wi-Fi terputus: ESP32 tetap menyiram otomatis secara mandiri.', 'amber');
+          break;
+      }
+
+      updateAllUI();
+    }
+
+    function getModuleLiveText(key) {
+      const m = Math.round(State.soilMoisture);
+      const adc = State.failSafe ? 4095 : Math.round(3200 - (State.soilMoisture / 100) * 1950);
+      const dEval = getDepthEvaluation(State.sensorDepthCm);
+      switch (key) {
+        case 'esp32':
+          return `Wi-Fi: ${State.wifiOnline ? 'Terhubung' : 'Offline (Lokal)'} | Mode: ${State.autoMode ? 'Otomatis' : 'Manual'}`;
+        case 'soil':
+          return State.failSafe
+            ? 'Error: Sensor Tercabut (ADC 4095)'
+            : `Kelembapan ${m}% (ADC ${adc}) | Tancap ${State.sensorDepthCm.toFixed(1)} cm (${dEval.short})`;
+        case 'relay':
+          if (State.failSafe) return 'Terkunci OFF (Pengaman Sensor)';
+          if (State.tankEmpty) return 'Terkunci OFF (Air Tandon 5%)';
+          return State.isWatering ? `ON — Mengalirkan +5V (${State.wateringLeft.toFixed(1)} dtk)` : 'OFF — Siaga (Terminal NO Terbuka)';
+        case 'pump':
+          return State.isWatering
+            ? `Menyala — Mengalirkan Air (${Math.round(State.tankMl)} ml tersisa)`
+            : `Mati — Tandon ${Math.round((State.tankMl / State.tankMaxMl) * 100)}% (${Math.round(State.tankMl)} ml)`;
+        case 'power':
+          return `Output Stabil 5.0V / 2A (Distribusi Paralel Aktif)`;
+        case 'casing':
+          return `Pelindung Daur Ulang (${State.viewMode === 'xray' ? 'Tampilan X-Ray' : 'Tertutup Rapi'})`;
+        default:
+          return 'Normal';
+      }
+    }
+
+    function updateAllUI() {
+      const m = Math.round(State.soilMoisture);
+      const adc = State.failSafe ? 4095 : Math.round(3200 - (State.soilMoisture / 100) * 1950);
+      const alarm = State.failSafe || State.tankEmpty;
+      const dEval = getDepthEvaluation(State.sensorDepthCm);
+
+      // Header
+      if (State.wifiOnline) {
+        DOM.hdrWifiBadge.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30';
+        DOM.hdrWifiDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse-soft';
+        DOM.hdrWifiText.textContent = 'Wi-Fi: Terhubung';
+      } else {
+        DOM.hdrWifiBadge.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-yellow-500/15 text-yellow-300 border border-yellow-500/40';
+        DOM.hdrWifiDot.className = 'w-2 h-2 rounded-full bg-yellow-400';
+        DOM.hdrWifiText.textContent = 'Wi-Fi: Mode Mandiri';
+      }
+
+      if (alarm) {
+        DOM.hdrPumpBadge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-500/20 text-red-300 border border-red-500/50';
+        DOM.hdrPumpDot.className = 'w-2 h-2 rounded-full bg-red-500 animate-ping';
+        DOM.hdrPumpText.textContent = State.failSafe ? 'Pengaman: Pompa Dikunci' : 'Proteksi: Tandon 5%';
+      } else if (State.isWatering) {
+        DOM.hdrPumpBadge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50';
+        DOM.hdrPumpDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
+        DOM.hdrPumpText.textContent = `Pompa: Menyiram (${State.wateringLeft.toFixed(1)} dtk)`;
+      } else if (State.cooldownLeft > 0) {
+        DOM.hdrPumpBadge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40';
+        DOM.hdrPumpDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        DOM.hdrPumpText.textContent = `Jeda Resap (${State.cooldownLeft.toFixed(1)} dtk)`;
+      } else {
+        DOM.hdrPumpBadge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900 text-slate-300 border border-slate-700';
+        DOM.hdrPumpDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        DOM.hdrPumpText.textContent = 'Pompa: Siaga';
+      }
+
+      // HUD 3D
+      DOM.hudSoil.textContent = State.failSafe ? 'TERCABUT!' : `${m}%`;
+      DOM.hudSoil.className = `font-mono font-bold ${State.failSafe ? 'text-red-400' : (m < State.threshold ? 'text-amber-400' : 'text-emerald-400')}`;
+      DOM.hudRelay.textContent = State.isWatering ? 'ON (AKTIF)' : 'OFF';
+      DOM.hudRelay.className = `font-mono font-bold ${State.isWatering ? 'text-emerald-400' : 'text-slate-300'}`;
+      DOM.hudTank.textContent = `${Math.round(State.tankMl)} ml`;
+      DOM.hudTank.className = `font-mono font-bold ${State.tankEmpty ? 'text-red-400' : 'text-sky-400'}`;
+
+      if (State.failSafe) {
+        DOM.hudAlertPill.classList.remove('hidden');
+        DOM.hudAlertText.textContent = 'PENGAMAN OTOMATIS: SENSOR TERCABUT • POMPA DIKUNCI';
+      } else if (State.tankEmpty) {
+        DOM.hudAlertPill.classList.remove('hidden');
+        DOM.hudAlertText.textContent = 'ANTI POMPA KERING: AIR TANDON TERSISA 5%';
+      } else if (dEval.status === 'deep' && State.viewMode === 'depth') {
+        DOM.hudAlertPill.classList.remove('hidden');
+        DOM.hudAlertText.textContent = 'PERINGATAN: SENSOR TERLALU DALAM (> 6,5 CM)';
+      } else {
+        DOM.hudAlertPill.classList.add('hidden');
+      }
+
+      // Panel Kedalaman Sensor
+      DOM.depthCmBadge.textContent = `${State.sensorDepthCm.toFixed(1)} cm`;
+      DOM.depthCmBadge.className = dEval.badgeCls;
+      DOM.depthStatusBox.className = dEval.boxCls;
+      DOM.depthStatusTitle.textContent = dEval.title;
+      DOM.depthStatusTitle.className = dEval.titleCls;
+      DOM.depthStatusDesc.textContent = dEval.desc;
+
+      // Cooldown Bar
+      if (State.cooldownLeft > 0 && !State.isWatering && !alarm) {
+        DOM.caseCdWrap.classList.remove('hidden');
+        DOM.caseCdBar.style.width = `${((State.cooldownLeft / State.cooldownDuration) * 100).toFixed(1)}%`;
+        DOM.caseCdText.textContent = `Menunggu resapan air ke akar bibit: ${State.cooldownLeft.toFixed(1)} detik tersisa`;
+      } else {
+        DOM.caseCdWrap.classList.add('hidden');
+      }
+
+      // Tab Aplikasi Kontrol
+      const containerLbl = State.containerType === 'pot' ? 'Pot Kecil' : 'Polybag Bibit';
+      DOM.appPlantTitle.textContent = `${State.profileName} • ${containerLbl}`;
+      DOM.appModeLabel.textContent = State.autoMode ? 'OTOMATIS' : 'MANUAL';
+      DOM.appOfflineBox.classList.toggle('hidden', State.wifiOnline);
+      DOM.appWifiDot.className = State.wifiOnline ? 'w-2 h-2 rounded-full bg-emerald-200 animate-pulse-soft' : 'w-2 h-2 rounded-full bg-yellow-300';
+      DOM.appWifiText.textContent = State.wifiOnline ? 'Wi-Fi Terhubung • ESP32' : 'Wi-Fi Terputus • Mode Mandiri';
+      DOM.appBanner.className = State.wifiOnline
+        ? 'rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 p-3.5 text-white shadow-lg'
+        : 'rounded-2xl bg-gradient-to-r from-slate-700 to-slate-800 p-3.5 text-white shadow-lg border border-yellow-500/40';
+      DOM.appPumpPill.textContent = alarm ? 'TERKUNCI' : (State.isWatering ? 'MENYIRAM' : (State.cooldownLeft > 0 ? 'JEDA RESAP' : 'SIAGA'));
+
+      // Gauge Melingkar
+      const circ = 2 * Math.PI * 50;
+      const ratio = State.failSafe ? 0 : Math.max(0, Math.min(1, State.soilMoisture / 100));
+      DOM.appGaugeArc.style.strokeDashoffset = (circ * (1 - ratio)).toFixed(1);
+      let gCol = '#10b981', gLbl = 'Ideal', gCls = 'bg-emerald-500/20 text-emerald-300';
+      if (State.failSafe) {
+        gCol = '#ef4444'; gLbl = 'Error'; gCls = 'bg-red-500/20 text-red-300';
+      } else if (m < State.threshold) {
+        gCol = '#f59e0b'; gLbl = 'Kering'; gCls = 'bg-amber-500/20 text-amber-300';
+      } else if (m > 76) {
+        gCol = '#38bdf8'; gLbl = 'Basah'; gCls = 'bg-sky-500/20 text-sky-300';
+      }
+      DOM.appGaugeArc.style.stroke = gCol;
+      DOM.appGaugeVal.textContent = State.failSafe ? 'ERR' : `${m}%`;
+      DOM.appGaugeBadge.textContent = gLbl;
+      DOM.appGaugeBadge.className = `mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold ${gCls}`;
+
+      DOM.appThreshVal.textContent = `< ${State.threshold}%`;
+      DOM.appRelayVal.textContent = State.isWatering ? 'ON (Aktif)' : (alarm ? 'Terkunci OFF' : 'OFF (Siaga)');
+      DOM.appRelayVal.className = `font-mono font-bold ${State.isWatering ? 'text-emerald-400' : (alarm ? 'text-red-400' : 'text-slate-200')}`;
+      DOM.appDepthVal.textContent = `${State.sensorDepthCm.toFixed(1)} cm (${dEval.short})`;
+      DOM.appDepthVal.className = `font-mono font-bold ${dEval.status === 'ideal' ? 'text-emerald-300' : (dEval.status === 'deep' ? 'text-red-400' : 'text-amber-300')}`;
+      DOM.appAdcVal.textContent = State.failSafe ? '4095 (Error)' : `${adc}`;
+
+      DOM.appThSlider.value = State.threshold;
+      DOM.appThSliderTxt.textContent = `${State.threshold}%`;
+      DOM.appModeAuto.className = State.autoMode ? 'px-2.5 py-1 rounded-md text-[10px] font-bold bg-emerald-600 text-white transition' : 'px-2.5 py-1 rounded-md text-[10px] font-bold text-slate-400 hover:text-white transition';
+      DOM.appModeManual.className = !State.autoMode ? 'px-2.5 py-1 rounded-md text-[10px] font-bold bg-emerald-600 text-white transition' : 'px-2.5 py-1 rounded-md text-[10px] font-bold text-slate-400 hover:text-white transition';
+
+      const canRemoteWater = State.wifiOnline && !State.isWatering && !State.failSafe && !State.tankEmpty;
+      DOM.appBtnWater.disabled = !canRemoteWater;
+      if (!State.wifiOnline) {
+        DOM.appBtnWater.textContent = 'Wi-Fi Terputus — Mode Mandiri Aktif di ESP32';
+      } else if (State.isWatering) {
+        DOM.appBtnWater.textContent = `Menyiram (${State.wateringTrigger})... ${State.wateringLeft.toFixed(1)} dtk`;
+      } else if (State.failSafe) {
+        DOM.appBtnWater.textContent = 'Pompa Dikunci (Sensor Tercabut)';
+      } else if (State.tankEmpty) {
+        DOM.appBtnWater.textContent = 'Air Tandon Habis — Isi Ulang Terlebih Dahulu';
+      } else {
+        DOM.appBtnWater.textContent = 'Siram Manual Sekarang (4 Detik)';
+      }
+
+      const tankPct = Math.round((State.tankMl / State.tankMaxMl) * 100);
+      DOM.appTankTxt.textContent = `${Math.round(State.tankMl)} / ${State.tankMaxMl} ml (${tankPct}%)`;
+      DOM.appTankBar.style.width = `${tankPct}%`;
+      DOM.appTankBar.className = tankPct <= 15 ? 'h-full bg-red-500 transition-all duration-300' : 'h-full bg-gradient-to-r from-sky-500 to-cyan-400 transition-all duration-300';
+
+      DOM.ecoCount.textContent = `${State.todayCount}x`;
+      DOM.ecoMl.textContent = `${State.todayWaterMl} ml`;
+      const eqManual = Math.max(250, State.todayCount * 125);
+      const saved = Math.max(18, Math.min(74, Math.round(((eqManual - State.todayWaterMl) / eqManual) * 100)));
+      DOM.ecoSaved.textContent = `${saved}%`;
+
+      // Perbarui live telemetry di floating card jika modul sedang dibuka
+      if (State.selectedType === 'module' && State.selectedId) {
+        const liveEl = document.getElementById('fc-mod-live');
+        if (liveEl) liveEl.textContent = getModuleLiveText(State.selectedId);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 7. ENGINE 3D INTERAKTIF (THREE.JS + BIBIT + POT/POLYBAG + 11 KABEL KLIK)
+     * =========================================================================
+     */
+    const S3D = {
+      ready: false,
+      scene: null,
+      camera: null,
+      renderer: null,
+      controls: null,
+      container: null,
+      raycaster: new THREE.Raycaster(),
+      pointer: new THREE.Vector2(),
+      pointerDown: { x: 0, y: 0 },
+      // Lingkungan
+      envProductGroup: null,
+      envWiringGroup: null,
+      potGroup: null,
+      potFrontMeshes: [],
+      polybagGroup: null,
+      polybagFrontMeshes: [],
+      soilFullMesh: null,
+      soilCutMesh: null,
+      soilCutFaceMesh: null,
+      soilMat: null,
+      seedlingLeaves: [],
+      rootGroup: null,
+      rulerGroup: null,
+      tankWaterMesh: null,
+      tubeCurve: null,
+      tubeDrops: [],
+      splashDrops: [],
+      rippleRing: null,
+      // 6 Modul 3D
+      modules: {},
+      casingShellMeshes: [],
+      relayActiveLedMat: null,
+      relayPointLight: null,
+      espWifiLedMat: null,
+      wiringLabelsGroup: null,
+      // Raycast Targets
+      moduleClickables: [],
+      wireHitboxes: [],
+      // Kabel 3D & Penanda Ujung Pin
+      wireGroup: null,
+      wireObjects: [],
+      startPinMarker: null,
+      endPinMarker: null,
+      moduleFocusRing: null,
+      // Transisi Layout & Kamera
+      isTransitioning: false,
+      wireRebuildCooldown: 0,
+      camAnim: {
+        active: false,
+        progress: 1,
+        startPos: new THREE.Vector3(),
+        endPos: new THREE.Vector3(),
+        startTarget: new THREE.Vector3(),
+        endTarget: new THREE.Vector3()
+      },
+      // Konstanta Koordinat Bibit & Tanah (1 cm = 0.06 unit)
+      CM: 0.06,
+      POT_CENTER: new THREE.Vector3(-1.05, 0.14, 0.12),
+      SOIL_SURFACE_LOCAL_Y: 0.72, // World Y = 0.14 + 0.72 = 0.86
+      viewDefaults: {
+        assembled: { pos: new THREE.Vector3(3.05, 2.35, 3.45), target: new THREE.Vector3(-0.05, 0.62, -0.05) },
+        depth:     { pos: new THREE.Vector3(-0.92, 0.96, 1.55), target: new THREE.Vector3(-0.96, 0.78, 0.12) },
+        xray:      { pos: new THREE.Vector3(2.35, 1.85, 2.65), target: new THREE.Vector3(0.55, 0.45, 0.08) },
+        exploded:  { pos: new THREE.Vector3(3.85, 3.25, 4.15), target: new THREE.Vector3(0.05, 0.95, -0.05) },
+        wiring:    { pos: new THREE.Vector3(0.0, 3.85, 2.45),  target: new THREE.Vector3(0.0, 0.08, 0.05) }
+      }
+    };
+
+    function createCanvasBadge(title, subtitle, bg = '#064e3b', border = '#34d399', fg = '#ecfdf5') {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 160;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 512, 160);
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(8, 8, 496, 144);
+      ctx.fillStyle = fg;
+      ctx.font = 'bold 40px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(title, 256, 74);
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = '600 22px monospace';
+      ctx.fillText(subtitle, 256, 120);
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    /**
+     * Buat Tekstur Penggaris Skala Kedalaman 3D (+2 cm s/d -8 cm)
+     */
+    function createDepthRulerTexture() {
+      const c = document.createElement('canvas');
+      c.width = 360; c.height = 720;
+      const ctx = c.getContext('2d');
+
+      // Latar transparan gelap lembut
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.86)';
+      ctx.fillRect(0, 0, 360, 720);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(2, 2, 356, 716);
+
+      // Rentang: +3 cm (top y=30) sampai -8 cm (bottom y=690) -> 11 cm = 660 px -> 60 px per cm
+      const cmToY = (cm) => 30 + (3 - cm) * 60;
+
+      // Zona Aman Elektronik (+2 cm s/d +0.5 cm)
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+      ctx.fillRect(10, cmToY(2.2), 340, cmToY(0.2) - cmToY(2.2));
+      ctx.fillStyle = '#fcd34d';
+      ctx.font = 'bold 17px Inter, sans-serif';
+      ctx.fillText('ZONA AMAN ELEKTRONIK', 112, cmToY(1.4));
+      ctx.font = '600 14px Inter, sans-serif';
+      ctx.fillText('(Jangan Terbenam Air)', 112, cmToY(0.9));
+
+      // Zona Akar Bibit Ideal (-4 cm s/d -6 cm)
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.26)';
+      ctx.fillRect(10, cmToY(-4), 340, cmToY(-6) - cmToY(-4));
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(10, cmToY(-4), 340, cmToY(-6) - cmToY(-4));
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = 'bold 18px Inter, sans-serif';
+      ctx.fillText('ZONA AKAR BIBIT', 112, cmToY(-4.75));
+      ctx.font = '600 15px Inter, sans-serif';
+      ctx.fillText('IDEAL (4 – 6 cm)', 112, cmToY(-5.35));
+
+      // Garis Permukaan Tanah (0 cm)
+      const y0 = cmToY(0);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(8, y0);
+      ctx.lineTo(352, y0);
+      ctx.stroke();
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 16px Inter, sans-serif';
+      ctx.fillText('PERMUKAAN TANAH', 112, y0 - 7);
+
+      // Garis & Angka Skala cm (+2 cm sampai -8 cm)
+      for (let cm = 2; cm >= -8; cm--) {
+        const y = cmToY(cm);
+        ctx.strokeStyle = cm === 0 ? '#38bdf8' : '#cbd5e1';
+        ctx.lineWidth = cm === 0 ? 4 : 2.5;
+        ctx.beginPath();
+        ctx.moveTo(14, y);
+        ctx.lineTo(44, y);
+        ctx.stroke();
+
+        // Sub-garis 0.5 cm
+        if (cm > -8) {
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(14, y + 30);
+          ctx.lineTo(28, y + 30);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = cm === 0 ? '#38bdf8' : (cm <= -4 && cm >= -6 ? '#34d399' : '#f1f5f9');
+        ctx.font = 'bold 21px monospace';
+        const txt = cm > 0 ? `+${cm} cm` : `${cm} cm`;
+        ctx.fillText(txt, 50, y + 7);
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    /**
+     * Buat Label Papan Pin untuk Mode Skema Wiring 3D
+     */
+    function createWiringLabelMesh(title, lines, width = 1.1, height = 0.42) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 196;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.92)';
+      ctx.fillRect(0, 0, 512, 196);
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(4, 4, 504, 188);
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 30px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(title, 256, 48);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 22px monospace';
+      lines.forEach((ln, idx) => {
+        ctx.fillText(ln, 256, 94 + idx * 36);
+      });
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      const mesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(width, height),
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true })
+      );
+      mesh.rotation.x = -Math.PI / 2;
+      return mesh;
+    }
+
+    function tagModuleClickable(group, modKey) {
+      group.traverse((obj) => {
+        if (obj.isMesh) {
+          obj.userData.clickType = 'module';
+          obj.userData.moduleKey = modKey;
+          S3D.moduleClickables.push(obj);
+        }
+      });
+    }
+
+    function init3D() {
+      const container = document.getElementById('three-container');
+      S3D.container = container;
+
+      try {
+        if (typeof THREE === 'undefined') throw new Error('Three.js tidak tersedia');
+
+        const w = container.clientWidth || 720;
+        const h = container.clientHeight || 520;
+
+        const scene = new THREE.Scene();
+        S3D.scene = scene;
+
+        const camera = new THREE.PerspectiveCamera(40, w / h, 0.05, 80);
+        camera.position.copy(S3D.viewDefaults.assembled.pos);
+        S3D.camera = camera;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(w, h);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.12;
+        container.innerHTML = '';
+        container.appendChild(renderer.domElement);
+        S3D.renderer = renderer;
+
+        if (typeof THREE.OrbitControls !== 'undefined') {
+          const controls = new THREE.OrbitControls(camera, renderer.domElement);
+          controls.target.copy(S3D.viewDefaults.assembled.target);
+          controls.enableDamping = true;
+          controls.dampingFactor = 0.075;
+          controls.minDistance = 0.45;
+          controls.maxDistance = 12.0;
+          controls.maxPolarAngle = Math.PI / 2 - 0.02;
+          controls.update();
+          S3D.controls = controls;
+        }
+
+        // Pencahayaan Studio Botani-Teknologi
+        scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.95));
+
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+        keyLight.position.set(4.2, 7.2, 5.2);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(2048, 2048);
+        keyLight.shadow.camera.left = -4.5;
+        keyLight.shadow.camera.right = 4.5;
+        keyLight.shadow.camera.top = 4.5;
+        keyLight.shadow.camera.bottom = -4.5;
+        keyLight.shadow.bias = -0.0005;
+        scene.add(keyLight);
+
+        const rimCyan = new THREE.DirectionalLight(0x38bdf8, 0.45);
+        rimCyan.position.set(-4.5, 3.2, -3.5);
+        scene.add(rimCyan);
+
+        const rimGreen = new THREE.DirectionalLight(0x10b981, 0.35);
+        rimGreen.position.set(3.5, 2.0, -4.5);
+        scene.add(rimGreen);
+
+        // Bangun Lingkungan Produk (Bibit, Pot/Polybag, Akar, Penggaris, Tandon, Selang)
+        buildProductEnvironment(scene);
+
+        // Bangun Papan Kerja Mode Skema Wiring 3D
+        buildWiringWorkbench(scene);
+
+        // Bangun 6 Modul Utama Sesuai Proposal
+        buildProposalModules(scene);
+
+        // Grup Kabel 3D + Penanda Pin Ujung Asal & Tujuan
+        S3D.wireGroup = new THREE.Group();
+        scene.add(S3D.wireGroup);
+
+        // Penanda Cincin Bercahaya untuk Pin Asal (Emerald) & Pin Tujuan (Kuning) saat Kabel Diklik
+        const pinRingGeo = new THREE.TorusGeometry(0.052, 0.013, 12, 28);
+        S3D.startPinMarker = new THREE.Mesh(
+          pinRingGeo,
+          new THREE.MeshBasicMaterial({ color: 0x34d399 })
+        );
+        S3D.startPinMarker.rotation.x = Math.PI / 2;
+        S3D.startPinMarker.visible = false;
+
+        S3D.endPinMarker = new THREE.Mesh(
+          pinRingGeo,
+          new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+        );
+        S3D.endPinMarker.rotation.x = Math.PI / 2;
+        S3D.endPinMarker.visible = false;
+
+        // Penanda Fokus Modul
+        S3D.moduleFocusRing = new THREE.Mesh(
+          new THREE.RingGeometry(0.22, 0.26, 36),
+          new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.9, side: THREE.DoubleSide })
+        );
+        S3D.moduleFocusRing.rotation.x = -Math.PI / 2;
+        S3D.moduleFocusRing.visible = false;
+
+        scene.add(S3D.startPinMarker, S3D.endPinMarker, S3D.moduleFocusRing);
+
+        // Terapkan kondisi awal
+        applyViewModeImmediate('assembled');
+        applyContainerVisibility();
+
+        // Bind Raycaster (Hover & Klik untuk Kabel dan Komponen)
+        bindCanvasEvents(renderer.domElement);
+
+        S3D.ready = true;
+        resize3D();
+
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(() => resize3D()).observe(container);
+        }
+        window.addEventListener('resize', resize3D);
+      } catch (e) {
+        console.error('Gagal menginisialisasi 3D:', e);
+        document.getElementById('webgl-fallback').classList.remove('hidden');
+      }
+    }
+
+    /**
+     * 7.1 Lingkungan Produk: Meja, Bibit Muda + Akar Serabut, Pot Kecil vs Polybag, Penggaris cm, Tandon & Selang
+     */
+    function buildProductEnvironment(scene) {
+      const g = new THREE.Group();
+      S3D.envProductGroup = g;
+
+      // Meja Bundar Modern
+      const desk = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.55, 2.62, 0.14, 64),
+        new THREE.MeshStandardMaterial({ color: 0x162133, roughness: 0.65, metalness: 0.12 })
+      );
+      desk.position.set(0.0, -0.07, -0.10);
+      desk.receiveShadow = true;
+      g.add(desk);
+
+      const deskRim = new THREE.Mesh(
+        new THREE.TorusGeometry(2.55, 0.014, 12, 72),
+        new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.35 })
+      );
+      deskRim.rotation.x = Math.PI / 2;
+      deskRim.position.set(0.0, 0.0, -0.10);
+      g.add(deskRim);
+
+      // Peninggi Kayu (Desain Anti-Siphon agar Bibit Lebih Tinggi dari Tandon)
+      const riser = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.64, 0.68, 0.14, 40),
+        new THREE.MeshStandardMaterial({ color: 0x7c5838, roughness: 0.78 })
+      );
+      riser.position.set(S3D.POT_CENTER.x, 0.07, S3D.POT_CENTER.z);
+      riser.castShadow = true;
+      riser.receiveShadow = true;
+      g.add(riser);
+
+      // ---- GRUP WADAH + MEDIA TANAM + BIBIT MUDA + AKAR ----
+      const plantArea = new THREE.Group();
+      plantArea.position.copy(S3D.POT_CENTER);
+
+      // A. WADAH 1: POT KECIL TERAKOTA (Terpisah Setengah Belakang Solid & Setengah Depan Cutaway)
+      const potG = new THREE.Group();
+      S3D.potGroup = potG;
+      const terraBackMat = new THREE.MeshStandardMaterial({ color: 0xc26949, roughness: 0.8, side: THREE.DoubleSide });
+      const terraFrontMat = new THREE.MeshPhysicalMaterial({ color: 0xc26949, roughness: 0.8, transparent: true, opacity: 1.0, side: THREE.DoubleSide });
+
+      const saucer = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.46, 0.06, 36), terraBackMat);
+      saucer.position.y = 0.03;
+      saucer.castShadow = true;
+      potG.add(saucer);
+
+      // Setengah belakang pot (thetaStart = Math.PI/2 .. 3*Math.PI/2 -> z <= 0)
+      const potBack = new THREE.Mesh(new THREE.CylinderGeometry(0.50, 0.36, 0.74, 32, 1, true, Math.PI * 0.5, Math.PI), terraBackMat);
+      potBack.position.y = 0.42;
+      potBack.castShadow = true;
+      const potBottom = new THREE.Mesh(new THREE.CircleGeometry(0.36, 32), terraBackMat);
+      potBottom.rotation.x = -Math.PI / 2;
+      potBottom.position.y = 0.06;
+
+      // Setengah depan pot (z >= 0) — akan menjadi transparan saat mode Kedalaman Sensor
+      const potFront = new THREE.Mesh(new THREE.CylinderGeometry(0.50, 0.36, 0.74, 32, 1, true, -Math.PI * 0.5, Math.PI), terraFrontMat);
+      potFront.position.y = 0.42;
+      const potRimBack = new THREE.Mesh(new THREE.TorusGeometry(0.50, 0.042, 14, 24, Math.PI), terraBackMat);
+      potRimBack.rotation.x = Math.PI / 2;
+      potRimBack.rotation.z = Math.PI;
+      potRimBack.position.y = 0.78;
+      const potRimFront = new THREE.Mesh(new THREE.TorusGeometry(0.50, 0.042, 14, 24, Math.PI), terraFrontMat);
+      potRimFront.rotation.x = Math.PI / 2;
+      potRimFront.position.y = 0.78;
+
+      potG.add(potBack, potBottom, potFront, potRimBack, potRimFront);
+      S3D.potFrontMeshes.push(potFront, potRimFront);
+      plantArea.add(potG);
+
+      // B. WADAH 2: POLYBAG BIBIT HITAM MATTE (Lipatan Atas + Lubang Drainase Bawah)
+      const polyG = new THREE.Group();
+      S3D.polybagGroup = polyG;
+      const polyBackMat = new THREE.MeshStandardMaterial({ color: 0x1b2028, roughness: 0.72, metalness: 0.08, side: THREE.DoubleSide });
+      const polyFrontMat = new THREE.MeshPhysicalMaterial({ color: 0x1b2028, roughness: 0.72, metalness: 0.08, transparent: true, opacity: 1.0, side: THREE.DoubleSide });
+
+      // Polybag bersegmen 14 agar terlihat sedikit lipatan/plastik semai realistis
+      const polyBack = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.43, 0.76, 14, 1, true, Math.PI * 0.5, Math.PI), polyBackMat);
+      polyBack.position.y = 0.39;
+      polyBack.castShadow = true;
+      const polyFront = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.43, 0.76, 14, 1, true, -Math.PI * 0.5, Math.PI), polyFrontMat);
+      polyFront.position.y = 0.39;
+      const polyBase = new THREE.Mesh(new THREE.CircleGeometry(0.43, 18), polyBackMat);
+      polyBase.rotation.x = -Math.PI / 2;
+      polyBase.position.y = 0.015;
+
+      // Lipatan bibir atas polybag
+      const polyFoldBack = new THREE.Mesh(new THREE.CylinderGeometry(0.488, 0.482, 0.09, 14, 1, true, Math.PI * 0.5, Math.PI), polyBackMat);
+      polyFoldBack.position.y = 0.74;
+      const polyFoldFront = new THREE.Mesh(new THREE.CylinderGeometry(0.488, 0.482, 0.09, 14, 1, true, -Math.PI * 0.5, Math.PI), polyFrontMat);
+      polyFoldFront.position.y = 0.74;
+
+      // Deretan lubang drainase kecil di sisi bawah polybag
+      const holeMat = new THREE.MeshBasicMaterial({ color: 0x020617 });
+      for (let i = 0; i < 8; i++) {
+        const ang = (i / 8) * Math.PI * 2;
+        const hMesh = new THREE.Mesh(new THREE.CircleGeometry(0.022, 10), holeMat);
+        hMesh.position.set(Math.sin(ang) * 0.438, 0.14, Math.cos(ang) * 0.438);
+        hMesh.rotation.y = ang;
+        polyG.add(hMesh);
+        if (Math.cos(ang) > 0) S3D.polybagFrontMeshes.push(hMesh);
+      }
+
+      polyG.add(polyBack, polyFront, polyBase, polyFoldBack, polyFoldFront);
+      S3D.polybagFrontMeshes.push(polyFront, polyFoldFront);
+      plantArea.add(polyG);
+
+      // C. MEDIA TANAM (Penuh vs Irisan Setengah untuk Mode Kedalaman Sensor)
+      const soilMat = new THREE.MeshStandardMaterial({ color: 0x5c3c24, roughness: 0.92 });
+      S3D.soilMat = soilMat;
+
+      // Media penuh (normal)
+      const soilFull = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.35, 0.65, 32), soilMat);
+      soilFull.position.y = S3D.SOIL_SURFACE_LOCAL_Y - 0.325;
+      soilFull.receiveShadow = true;
+      S3D.soilFullMesh = soilFull;
+      plantArea.add(soilFull);
+
+      // Media setengah belakang (aktif pada Mode Kedalaman Sensor agar akar & sensor tampak jelas!)
+      const soilCut = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.45, 0.35, 0.65, 32, 1, false, Math.PI * 0.5, Math.PI),
+        soilMat
+      );
+      soilCut.position.y = S3D.SOIL_SURFACE_LOCAL_Y - 0.325;
+      soilCut.visible = false;
+      S3D.soilCutMesh = soilCut;
+      plantArea.add(soilCut);
+
+      // Bidang penampang irisan tanah vertikal transparan tipis di z = -0.01 agar tampak kedalaman tanah
+      const cutShape = new THREE.Shape();
+      cutShape.moveTo(-0.35, -0.325);
+      cutShape.lineTo(0.35, -0.325);
+      cutShape.lineTo(0.45, 0.325);
+      cutShape.lineTo(-0.45, 0.325);
+      cutShape.closePath();
+      const soilCutFace = new THREE.Mesh(
+        new THREE.ShapeGeometry(cutShape),
+        new THREE.MeshStandardMaterial({ color: 0x4b2f1c, roughness: 0.96, transparent: true, opacity: 0.32, side: THREE.DoubleSide })
+      );
+      soilCutFace.position.set(0, S3D.SOIL_SURFACE_LOCAL_Y - 0.325, -0.01);
+      soilCutFace.visible = false;
+      S3D.soilCutFaceMesh = soilCutFace;
+      plantArea.add(soilCutFace);
+
+      // Riak air di permukaan media tanam
+      const ripple = new THREE.Mesh(
+        new THREE.RingGeometry(0.035, 0.068, 24),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0, side: THREE.DoubleSide })
+      );
+      ripple.rotation.x = -Math.PI / 2;
+      ripple.position.set(-0.08, S3D.SOIL_SURFACE_LOCAL_Y + 0.008, -0.06);
+      plantArea.add(ripple);
+      S3D.rippleRing = ripple;
+
+      // D. MODEL 3D BIBIT TANAMAN MUDA + SISTEM AKAR SERABUT
+      const seedlingG = new THREE.Group();
+      seedlingG.position.set(-0.14, S3D.SOIL_SURFACE_LOCAL_Y, 0.02);
+
+      // Batang muda ramping hijau segar
+      const stemCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0.012, 0.16, 0.008),
+        new THREE.Vector3(-0.008, 0.34, -0.006),
+        new THREE.Vector3(0.005, 0.50, 0.0)
+      ]);
+      const stemMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.52 });
+      const stemMesh = new THREE.Mesh(new THREE.TubeGeometry(stemCurve, 16, 0.018, 8, false), stemMat);
+      stemMesh.castShadow = true;
+      seedlingG.add(stemMesh);
+
+      // Bentuk daun kotiledon (oval kecil di bagian bawah batang)
+      const cotShape = new THREE.Shape();
+      cotShape.moveTo(0, 0);
+      cotShape.bezierCurveTo(0.045, 0.02, 0.055, 0.10, 0, 0.15);
+      cotShape.bezierCurveTo(-0.055, 0.10, -0.045, 0.02, 0, 0);
+      const cotGeo = new THREE.ExtrudeGeometry(cotShape, { depth: 0.006, bevelEnabled: true, bevelSize: 0.002, bevelThickness: 0.002, bevelSegments: 2 });
+      const cotMat = new THREE.MeshStandardMaterial({ color: 0x86efac, roughness: 0.45, side: THREE.DoubleSide });
+
+      // 2 Daun Kotiledon berlawanan
+      [-1, 1].forEach((dir, i) => {
+        const piv = new THREE.Group();
+        piv.position.set(0.01, 0.15, 0.005);
+        piv.rotation.y = dir > 0 ? 0.2 : Math.PI + 0.2;
+        piv.rotation.x = 1.18;
+        const m = new THREE.Mesh(cotGeo, cotMat);
+        m.castShadow = true;
+        piv.add(m);
+        seedlingG.add(piv);
+        S3D.seedlingLeaves.push({ pivot: piv, baseTilt: 1.18, phase: i * 1.4 });
+      });
+
+      // Bentuk daun sejati muda (meruncing lembut seperti bibit cabai/sayuran)
+      const trueLeafShape = new THREE.Shape();
+      trueLeafShape.moveTo(0, 0);
+      trueLeafShape.bezierCurveTo(0.08, 0.05, 0.10, 0.18, 0, 0.29);
+      trueLeafShape.bezierCurveTo(-0.10, 0.18, -0.08, 0.05, 0, 0);
+      const trueLeafGeo = new THREE.ExtrudeGeometry(trueLeafShape, { depth: 0.007, bevelEnabled: true, bevelSize: 0.002, bevelThickness: 0.002, bevelSegments: 2 });
+      const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.38, side: THREE.DoubleSide });
+      const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.42, side: THREE.DoubleSide });
+
+      const trueLeafSpecs = [
+        { y: 0.29, ang: 0.5,  tilt: 0.92, s: 1.05, mat: leafMat2 },
+        { y: 0.31, ang: 2.55, tilt: 0.88, s: 1.00, mat: leafMat1 },
+        { y: 0.38, ang: 4.55, tilt: 0.78, s: 0.96, mat: leafMat2 },
+        { y: 0.42, ang: 1.45, tilt: 0.72, s: 0.88, mat: leafMat1 },
+        { y: 0.47, ang: 3.60, tilt: 0.58, s: 0.74, mat: leafMat1 },
+        { y: 0.50, ang: 5.70, tilt: 0.45, s: 0.56, mat: cotMat } // Pucuk tunas muda
+      ];
+      trueLeafSpecs.forEach((lf, idx) => {
+        const piv = new THREE.Group();
+        piv.position.set(0, lf.y, 0);
+        piv.rotation.y = lf.ang;
+        piv.rotation.x = lf.tilt;
+        piv.scale.setScalar(lf.s);
+        const lm = new THREE.Mesh(trueLeafGeo, lf.mat);
+        lm.castShadow = true;
+        piv.add(lm);
+        seedlingG.add(piv);
+        S3D.seedlingLeaves.push({ pivot: piv, baseTilt: lf.tilt, phase: idx * 0.9 + 0.5 });
+      });
+
+      // Sistem Akar Serabut Putih-Krem (Menjulur ke kedalaman 4 - 6.5 cm di dalam tanah)
+      const rootG = new THREE.Group();
+      const rootMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.72 });
+      const rootPaths = [
+        // Akar tunggang tengah hingga -6.2 cm (-0.37 unit)
+        [new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.015, -0.14, 0.01), new THREE.Vector3(-0.01, -0.26, 0.02), new THREE.Vector3(0.01, -0.37, 0.0)],
+        // Akar serabut kanan menuju zona sensor (4-6 cm)
+        [new THREE.Vector3(0, -0.05, 0), new THREE.Vector3(0.09, -0.14, 0.03), new THREE.Vector3(0.17, -0.25, 0.04), new THREE.Vector3(0.22, -0.34, 0.03)],
+        [new THREE.Vector3(0, -0.08, 0), new THREE.Vector3(0.08, -0.20, -0.02), new THREE.Vector3(0.14, -0.31, -0.01)],
+        [new THREE.Vector3(0, -0.04, 0), new THREE.Vector3(-0.08, -0.13, 0.04), new THREE.Vector3(-0.15, -0.24, 0.02), new THREE.Vector3(-0.19, -0.33, -0.01)],
+        [new THREE.Vector3(0, -0.10, 0), new THREE.Vector3(-0.07, -0.21, -0.04), new THREE.Vector3(-0.13, -0.35, -0.03)],
+        [new THREE.Vector3(0, -0.06, 0), new THREE.Vector3(0.04, -0.16, 0.09), new THREE.Vector3(0.08, -0.29, 0.13)],
+        [new THREE.Vector3(0, -0.14, 0), new THREE.Vector3(0.12, -0.22, 0.01), new THREE.Vector3(0.20, -0.28, -0.02)],
+        [new THREE.Vector3(0, -0.18, 0), new THREE.Vector3(-0.05, -0.27, 0.08), new THREE.Vector3(-0.08, -0.36, 0.10)]
+      ];
+      rootPaths.forEach((pts, idx) => {
+        const rCurve = new THREE.CatmullRomCurve3(pts);
+        const radius = idx === 0 ? 0.013 : 0.0075;
+        rootG.add(new THREE.Mesh(new THREE.TubeGeometry(rCurve, 12, radius, 6, false), rootMat));
+      });
+      S3D.rootGroup = rootG;
+      seedlingG.add(rootG);
+      plantArea.add(seedlingG);
+
+      // E. PENGGARIS SKALA KEDALAMAN 3D (+2 cm s/d -8 cm) — Muncul saat Mode Kedalaman Sensor
+      const rulerG = new THREE.Group();
+      // Rentang +3 cm hingga -8 cm = 11 cm * 0.06 = 0.66 unit tinggi; pusat di -2.5 cm (-0.15 unit dari permukaan tanah)
+      const rulerH = 11 * S3D.CM;
+      const rulerW = rulerH * 0.5;
+      const rulerPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(rulerW, rulerH),
+        new THREE.MeshBasicMaterial({ map: createDepthRulerTexture(), transparent: true, side: THREE.DoubleSide })
+      );
+      rulerPlane.position.set(0.36, S3D.SOIL_SURFACE_LOCAL_Y - 2.5 * S3D.CM, 0.14);
+      rulerG.add(rulerPlane);
+      rulerG.visible = false;
+      S3D.rulerGroup = rulerG;
+      plantArea.add(rulerG);
+
+      g.add(plantArea);
+
+      // ---- TANDON AIR TRANSPARAN (POSISI ANTI-SIPHON) ----
+      const tankG = new THREE.Group();
+      tankG.position.set(-0.22, 0.0, -1.16);
+
+      const tankBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.45, 0.46, 0.04, 36),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 })
+      );
+      tankBase.position.y = 0.02;
+      tankG.add(tankBase);
+
+      const tankWall = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.46, 0.44, 0.74, 36),
+        new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, roughness: 0.1, transparent: true, opacity: 0.25, depthWrite: false })
+      );
+      tankWall.position.y = 0.39;
+      tankG.add(tankWall);
+
+      const tankRim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.46, 0.018, 10, 40),
+        new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.4 })
+      );
+      tankRim.rotation.x = Math.PI / 2;
+      tankRim.position.y = 0.76;
+      tankG.add(tankRim);
+
+      const waterMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.42, 0.405, 0.62, 32),
+        new THREE.MeshPhysicalMaterial({ color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.2, roughness: 0.15, transparent: true, opacity: 0.55 })
+      );
+      waterMesh.position.y = 0.04 + 0.31;
+      tankG.add(waterMesh);
+      S3D.tankWaterMesh = waterMesh;
+      g.add(tankG);
+
+      // ---- SELANG SILIKON & ANIMASI TETESAN AIR ----
+      const tubeCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.22, 0.22, -1.16),
+        new THREE.Vector3(-0.26, 0.86, -1.00),
+        new THREE.Vector3(-0.56, 1.18, -0.62),
+        new THREE.Vector3(-0.92, 1.12, -0.18),
+        new THREE.Vector3(-1.12, 0.96, 0.06)
+      ]);
+      S3D.tubeCurve = tubeCurve;
+      g.add(new THREE.Mesh(
+        new THREE.TubeGeometry(tubeCurve, 40, 0.022, 10, false),
+        new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, roughness: 0.15, transparent: true, opacity: 0.38, depthWrite: false })
+      ));
+
+      const dropGeo = new THREE.SphereGeometry(0.017, 8, 8);
+      const dropMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.85 });
+      for (let i = 0; i < 14; i++) {
+        const m = new THREE.Mesh(dropGeo, dropMat);
+        m.visible = false;
+        g.add(m);
+        S3D.tubeDrops.push({ mesh: m, t: i / 14 });
+      }
+      for (let i = 0; i < 8; i++) {
+        const m = new THREE.Mesh(dropGeo, dropMat);
+        m.visible = false;
+        g.add(m);
+        S3D.splashDrops.push({ mesh: m, p: i / 8, ox: (Math.random() - 0.5) * 0.06, oz: (Math.random() - 0.5) * 0.06 });
+      }
+
+      scene.add(g);
+    }
+
+    /**
+     * 7.2 Papan Kerja Khusus Mode "Skema Wiring 3D"
+     */
+    function buildWiringWorkbench(scene) {
+      const wg = new THREE.Group();
+      wg.visible = false;
+      S3D.envWiringGroup = wg;
+
+      const board = new THREE.Mesh(
+        new THREE.BoxGeometry(6.4, 0.12, 3.6),
+        new THREE.MeshStandardMaterial({ color: 0x0b1220, roughness: 0.78, metalness: 0.1 })
+      );
+      board.position.set(0, -0.06, 0.05);
+      board.receiveShadow = true;
+      wg.add(board);
+
+      const frame = new THREE.Mesh(
+        new THREE.BoxGeometry(6.48, 0.06, 3.68),
+        new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.5 })
+      );
+      frame.position.set(0, -0.10, 0.05);
+      wg.add(frame);
+
+      const grid = new THREE.GridHelper(6.2, 31, 0x1e3a5f, 0x132036);
+      grid.position.set(0, 0.005, 0.05);
+      grid.scale.z = 3.4 / 6.2;
+      wg.add(grid);
+
+      // Label-label modul & pin yang tajam pada papan Skema Wiring 3D
+      const labelsG = new THREE.Group();
+      const lPower = createWiringLabelMesh('ADAPTOR 5V 2A + PCB DAYA', ['Rail +5V (Paralel) & GND'], 1.45, 0.44);
+      lPower.position.set(-2.15, 0.015, -1.25);
+
+      const lEsp = createWiringLabelMesh('ESP32-S3 / ESP32-C3', ['5V | GND | 3.3V | GPIO4 | GPIO5'], 1.55, 0.44);
+      lEsp.position.set(-0.05, 0.015, -1.25);
+
+      const lSoil = createWiringLabelMesh('SENSOR KAPASITIF v1.2', ['VCC (3.3V) | GND | AOUT'], 1.45, 0.44);
+      lSoil.position.set(2.10, 0.015, -1.25);
+
+      const lRelay = createWiringLabelMesh('MODUL RELAY 1CH 5V', ['IN/VCC/GND  •  NO / COM / NC'], 1.55, 0.44);
+      lRelay.position.set(-0.35, 0.015, 1.38);
+
+      const lPump = createWiringLabelMesh('POMPA MINI 5V DC', ['(+) Merah -> NO | (-) Hitam -> GND'], 1.55, 0.44);
+      lPump.position.set(1.95, 0.015, 1.38);
+
+      labelsG.add(lPower, lEsp, lSoil, lRelay, lPump);
+      wg.add(labelsG);
+      S3D.wiringLabelsGroup = labelsG;
+
+      scene.add(wg);
+    }
+
+    /**
+     * Hitung posisi world sensor kapasitif di dalam media tanam berdasarkan `State.sensorDepthCm`
+     */
+    function computeSoilSensorProductPos() {
+      // Pada geometri lokal sensor: ujung bawah pelat berada di local y = -0.39, garis putih di y = 0.00, kepala SMD di y = +0.02..+0.20
+      // Agar ujung bawah pelat tertancap sedalam `depthCm` di bawah permukaan tanah:
+      const surfaceWorldY = S3D.POT_CENTER.y + S3D.SOIL_SURFACE_LOCAL_Y; // 0.86
+      const liftFailSafe = State.failSafe ? 0.34 : 0; // Terangkat keluar tanah saat simulasi Sensor Tercabut
+      const depthWorld = State.sensorDepthCm * S3D.CM;
+      // local tip is -0.39 * scale (scale=1.0 agar skala cm 100% presisi dengan penggaris!)
+      const centerY = surfaceWorldY - depthWorld + 0.39 + liftFailSafe;
+      return new THREE.Vector3(S3D.POT_CENTER.x + 0.09, centerY, S3D.POT_CENTER.z + 0.08);
+    }
+
+    function registerModule(key, group, pins, layouts) {
+      S3D.modules[key] = {
+        key,
+        group,
+        pins,
+        layouts,
+        targetPos: new THREE.Vector3(),
+        targetRot: new THREE.Euler(),
+        targetScale: 1.0
+      };
+      S3D.scene.add(group);
+    }
+
+    /**
+     * 7.3 Pembangunan 6 Elemen Utama Proposal secara Detail
+     */
+    function buildProposalModules(scene) {
+      const matBlackPcb = new THREE.MeshStandardMaterial({ color: 0x131a26, roughness: 0.42, metalness: 0.22 });
+      const matBluePcb = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.45, metalness: 0.16 });
+      const matGoldPin = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.28, metalness: 0.86 });
+      const matMetal = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.24, metalness: 0.88 });
+      const matDarkPlastic = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 });
+
+      // ------------------------------------------------------------------
+      // 1. ESP32-S3 / ESP32-C3 (Mikrokontroler Wi-Fi)
+      // ------------------------------------------------------------------
+      const espG = new THREE.Group();
+      const espPcb = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.04, 0.96), matBlackPcb);
+      espPcb.position.y = 0.04;
+      espPcb.castShadow = true;
+      espG.add(espPcb);
+
+      const espShield = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.055, 0.36), matMetal);
+      espShield.position.set(0, 0.085, -0.18);
+      espG.add(espShield);
+
+      const espAnt = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.014, 0.09), matGoldPin);
+      espAnt.position.set(0, 0.065, -0.41);
+      espG.add(espAnt);
+
+      // Port USB-C modern (khas ESP32-S3/C3)
+      const usbc = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.055, 0.12), matMetal);
+      usbc.position.set(0, 0.08, 0.45);
+      espG.add(usbc);
+
+      // LED Status Wi-Fi kecil pada board
+      const espLedMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 2.0 });
+      S3D.espWifiLedMat = espLedMat;
+      const espLed = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.025, 0.045), espLedMat);
+      espLed.position.set(0.12, 0.072, 0.28);
+      espG.add(espLed);
+
+      // Pin header kiri & kanan
+      for (let i = 0; i < 12; i++) {
+        const z = -0.34 + i * 0.062;
+        const pL = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.085, 6), matGoldPin);
+        pL.position.set(-0.23, 0.06, z);
+        const pR = pL.clone();
+        pR.position.set(0.23, 0.06, z);
+        espG.add(pL, pR);
+      }
+      tagModuleClickable(espG, 'esp32');
+      registerModule(
+        'esp32',
+        espG,
+        {
+          V5:    new THREE.Vector3(-0.23, 0.095, -0.22),
+          GND1:  new THREE.Vector3(-0.23, 0.095, -0.10),
+          GPIO5: new THREE.Vector3(-0.23, 0.095,  0.14),
+          V33:   new THREE.Vector3( 0.23, 0.095, -0.22),
+          GND2:  new THREE.Vector3( 0.23, 0.095, -0.10),
+          GPIO4: new THREE.Vector3( 0.23, 0.095,  0.08)
+        },
+        {
+          assembled: { pos: new THREE.Vector3(0.75, 0.06, 0.02),  rot: new THREE.Euler(0, 0, 0), scale: 0.62 },
+          depth:     { pos: new THREE.Vector3(0.75, 0.06, 0.02),  rot: new THREE.Euler(0, 0, 0), scale: 0.62 },
+          exploded:  { pos: new THREE.Vector3(0.70, 1.05, 0.02),  rot: new THREE.Euler(0, 0, 0), scale: 0.85 },
+          wiring:    { pos: new THREE.Vector3(-0.05, 0.02, -0.28), rot: new THREE.Euler(0, 0, 0), scale: 1.0 }
+        }
+      );
+
+      // ------------------------------------------------------------------
+      // 2. CAPACITIVE SOIL MOISTURE SENSOR v1.2 (Dengan Garis Putih Batas Tanam!)
+      // ------------------------------------------------------------------
+      // Orientasi lokal: vertikal (Y-axis) agar presisi dengan skala cm di pot!
+      // y = -0.39 (ujung bawah pelat) s/d y = 0.00 (garis putih batas tanam = 6.5 cm)
+      // y = 0.00 s/d y = +0.20 (kepala SMD & konektor 3-pin)
+      const soilG = new THREE.Group();
+
+      // Pelat PCB hitam datar anti-korosi
+      const plateGeo = new THREE.BoxGeometry(0.14, 0.59, 0.018);
+      const plateMesh = new THREE.Mesh(plateGeo, matBlackPcb);
+      plateMesh.position.set(0, -0.095, 0); // dari -0.39 sampai +0.20
+      plateMesh.castShadow = true;
+      soilG.add(plateMesh);
+
+      // Ujung bawah pelat sedikit meruncing
+      const tipMesh = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.05, 4), matBlackPcb);
+      tipMesh.rotation.x = Math.PI;
+      tipMesh.rotation.y = Math.PI / 4;
+      tipMesh.scale.set(1.0, 1.0, 0.16);
+      tipMesh.position.set(0, -0.41, 0);
+      soilG.add(tipMesh);
+
+      // Pola elektroda kapasitif berlapis solder-mask (kuning/emas tipis di sisi depan & belakang pelat)
+      const traceMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.45, metalness: 0.5 });
+      [-0.036, 0.036].forEach((tx) => {
+        const tr = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.34, 0.020), traceMat);
+        tr.position.set(tx, -0.20, 0);
+        soilG.add(tr);
+      });
+
+      // GARIS PUTIH BATAS MAKSIMUM TANAM (tepat di y = 0.00)
+      const whiteLineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const whiteLine = new THREE.Mesh(new THREE.BoxGeometry(0.144, 0.014, 0.022), whiteLineMat);
+      whiteLine.position.set(0, 0.0, 0);
+      soilG.add(whiteLine);
+
+      // Komponen SMD (IC Timer NE555 + Kapasitor & Resistor kecil) di atas garis putih
+      const smdIc = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.055, 0.026), matDarkPlastic);
+      smdIc.position.set(0, 0.075, 0.015);
+      const smdCap = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.018, 0.02), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
+      smdCap.position.set(-0.042, 0.055, 0.012);
+      const smdCap2 = smdCap.clone();
+      smdCap2.position.set(0.042, 0.095, 0.012);
+      soilG.add(smdIc, smdCap, smdCap2);
+
+      // Konektor 3-Pin putih di ujung atas (VCC, GND, AOUT)
+      const connBox = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.045, 0.045), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 }));
+      connBox.position.set(0, 0.18, 0.018);
+      soilG.add(connBox);
+      [-0.032, 0, 0.032].forEach((px) => {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.04, 6), matGoldPin);
+        p.position.set(px, 0.215, 0.018);
+        soilG.add(p);
+      });
+
+      tagModuleClickable(soilG, 'soil');
+      const initSoilPos = computeSoilSensorProductPos();
+      registerModule(
+        'soil',
+        soilG,
+        {
+          VCC:  new THREE.Vector3(-0.032, 0.22, 0.018),
+          GND:  new THREE.Vector3( 0.000, 0.22, 0.018),
+          AOUT: new THREE.Vector3( 0.032, 0.22, 0.018)
+        },
+        {
+          assembled: { pos: initSoilPos.clone(), rot: new THREE.Euler(0, 0, 0), scale: 1.0 },
+          depth:     { pos: initSoilPos.clone(), rot: new THREE.Euler(0, 0, 0), scale: 1.0 },
+          exploded:  { pos: new THREE.Vector3(-0.96, 1.55, 0.22), rot: new THREE.Euler(0, 0, 0), scale: 1.15 },
+          // Pada Skema Wiring 3D, sensor berbaring datar di atas papan kerja dengan konektor menghadap kiri/atas
+          wiring:    { pos: new THREE.Vector3(2.05, 0.05, -0.22), rot: new THREE.Euler(-Math.PI / 2, 0, Math.PI / 2), scale: 1.55 }
+        }
+      );
+
+      // ------------------------------------------------------------------
+      // 3. MODUL RELAY 1 CHANNEL 5V (PCB Biru + Blok Relay Biru + Terminal NO/COM/NC)
+      // ------------------------------------------------------------------
+      const relG = new THREE.Group();
+      const relPcb = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.04, 0.50), matBluePcb);
+      relPcb.position.y = 0.03;
+      relPcb.castShadow = true;
+      relG.add(relPcb);
+
+      // Blok Relay Elektromagnetik Biru
+      const relCube = new THREE.Mesh(
+        new THREE.BoxGeometry(0.36, 0.26, 0.28),
+        new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 })
+      );
+      relCube.position.set(0.02, 0.18, 0);
+      relCube.castShadow = true;
+      relG.add(relCube);
+
+      // Terminal Sekrup 3 Lubang Hijau (NO / COM / NC) di sisi kanan
+      const termBlock = new THREE.Mesh(
+        new THREE.BoxGeometry(0.14, 0.15, 0.36),
+        new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.5 })
+      );
+      termBlock.position.set(0.30, 0.125, 0);
+      relG.add(termBlock);
+
+      [-0.11, 0, 0.11].forEach((tz) => {
+        const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.02, 12), matMetal);
+        screw.position.set(0.30, 0.205, tz);
+        relG.add(screw);
+      });
+
+      // 3 Pin Input Kontrol di sisi kiri (VCC, GND, IN)
+      [-0.10, 0, 0.10].forEach((pz) => {
+        const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.08, 6), matGoldPin);
+        pin.position.set(-0.33, 0.06, pz);
+        relG.add(pin);
+      });
+
+      // 2 LED Indikator (Merah Power selalu ON, Hijau Aktif saat menyiram)
+      const relPwrLed = new THREE.Mesh(
+        new THREE.SphereGeometry(0.025, 10, 10),
+        new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 2.0 })
+      );
+      relPwrLed.position.set(-0.22, 0.075, -0.15);
+
+      const relActMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 0.05 });
+      S3D.relayActiveLedMat = relActMat;
+      const relActLed = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 12), relActMat);
+      relActLed.position.set(-0.22, 0.075, 0.15);
+
+      const relLight = new THREE.PointLight(0x4ade80, 0, 1.5);
+      relLight.position.set(-0.22, 0.20, 0.15);
+      S3D.relayPointLight = relLight;
+
+      relG.add(relPwrLed, relActLed, relLight);
+      tagModuleClickable(relG, 'relay');
+      registerModule(
+        'relay',
+        relG,
+        {
+          VCC: new THREE.Vector3(-0.33, 0.09, -0.10),
+          GND: new THREE.Vector3(-0.33, 0.09,  0.00),
+          IN:  new THREE.Vector3(-0.33, 0.09,  0.10),
+          NO:  new THREE.Vector3( 0.34, 0.14, -0.11),
+          COM: new THREE.Vector3( 0.34, 0.14,  0.00),
+          NC:  new THREE.Vector3( 0.34, 0.14,  0.11)
+        },
+        {
+          assembled: { pos: new THREE.Vector3(1.22, 0.06, -0.10), rot: new THREE.Euler(0, 0, 0), scale: 0.65 },
+          depth:     { pos: new THREE.Vector3(1.22, 0.06, -0.10), rot: new THREE.Euler(0, 0, 0), scale: 0.65 },
+          exploded:  { pos: new THREE.Vector3(1.55, 0.92, -0.20), rot: new THREE.Euler(0, 0, 0), scale: 0.92 },
+          wiring:    { pos: new THREE.Vector3(-0.35, 0.02, 0.72), rot: new THREE.Euler(0, 0, 0), scale: 1.08 }
+        }
+      );
+
+      // ------------------------------------------------------------------
+      // 4. POMPA AIR MINI SUBMERSIBLE 5V DC
+      // ------------------------------------------------------------------
+      const pumpG = new THREE.Group();
+      const pumpBody = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.16, 0.16, 0.34, 24),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.38, metalness: 0.1 })
+      );
+      pumpBody.rotation.z = Math.PI / 2;
+      pumpBody.position.set(0, 0.17, 0);
+      pumpBody.castShadow = true;
+
+      const pumpInlet = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.065, 0.065, 0.08, 16),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.45 })
+      );
+      pumpInlet.rotation.z = Math.PI / 2;
+      pumpInlet.position.set(-0.20, 0.17, 0);
+
+      const pumpOutlet = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.042, 0.042, 0.16, 16),
+        new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.35 })
+      );
+      pumpOutlet.position.set(0.04, 0.34, 0);
+
+      // Terminal kabel merah (+) & hitam (-) di ujung belakang pompa
+      const termPos = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+      termPos.position.set(0.18, 0.19, -0.05);
+      const termNeg = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+      termNeg.position.set(0.18, 0.19, 0.05);
+
+      pumpG.add(pumpBody, pumpInlet, pumpOutlet, termPos, termNeg);
+      tagModuleClickable(pumpG, 'pump');
+      registerModule(
+        'pump',
+        pumpG,
+        {
+          POS: new THREE.Vector3(0.19, 0.19, -0.05),
+          NEG: new THREE.Vector3(0.19, 0.19,  0.05)
+        },
+        {
+          assembled: { pos: new THREE.Vector3(-0.22, 0.05, -1.16), rot: new THREE.Euler(0, 0.35, 0), scale: 0.72 },
+          depth:     { pos: new THREE.Vector3(-0.22, 0.05, -1.16), rot: new THREE.Euler(0, 0.35, 0), scale: 0.72 },
+          exploded:  { pos: new THREE.Vector3(-0.22, 1.18, -1.20), rot: new THREE.Euler(0, 0.35, 0), scale: 0.95 },
+          wiring:    { pos: new THREE.Vector3(1.95, 0.02, 0.72),   rot: new THREE.Euler(0, Math.PI, 0), scale: 1.15 }
+        }
+      );
+
+      // ------------------------------------------------------------------
+      // 5. ADAPTOR 5V 2A + PCB DISTRIBUSI DAYA (+5V & GND Paralel)
+      // ------------------------------------------------------------------
+      const pwrG = new THREE.Group();
+      // PCB Distribusi Daya hijau-gelap
+      const pwrPcb = new THREE.Mesh(
+        new THREE.BoxGeometry(0.92, 0.04, 0.66),
+        new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.5 })
+      );
+      pwrPcb.position.y = 0.03;
+      pwrPcb.castShadow = true;
+      pwrG.add(pwrPcb);
+
+      // Soket Adaptor 5V 2A (DC Jack Hitam)
+      const adapterBox = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.18, 0.22), matDarkPlastic);
+      adapterBox.position.set(-0.28, 0.13, 0);
+      const dcPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.14, 14), matMetal);
+      dcPlug.rotation.z = Math.PI / 2;
+      dcPlug.position.set(-0.46, 0.13, 0);
+      pwrG.add(adapterBox, dcPlug);
+
+      // Kapasitor penstabil 470uF (anti reset ESP32 saat pompa menyala)
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.20, 18), new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.35 }));
+      cap.position.set(0.04, 0.14, -0.14);
+      const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.015, 18), matMetal);
+      capTop.position.set(0.04, 0.245, -0.14);
+      pwrG.add(cap, capTop);
+
+      // Rail +5V (Merah) & Rail GND (Hitam/Abu) paralel dengan pin distribusi
+      const bar5v = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.035, 0.52), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+      bar5v.position.set(0.24, 0.065, 0);
+      const barGnd = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.035, 0.52), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+      barGnd.position.set(0.38, 0.065, 0);
+      pwrG.add(bar5v, barGnd);
+
+      [-0.18, 0, 0.18].forEach((z) => {
+        const p5 = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.06, 6), matGoldPin);
+        p5.position.set(0.24, 0.095, z);
+        const pg = p5.clone();
+        pg.position.set(0.38, 0.095, z);
+        pwrG.add(p5, pg);
+      });
+
+      tagModuleClickable(pwrG, 'power');
+      registerModule(
+        'power',
+        pwrG,
+        {
+          OUT_5V_ESP:   new THREE.Vector3(0.24, 0.11, -0.18),
+          OUT_GND_ESP:  new THREE.Vector3(0.38, 0.11, -0.18),
+          OUT_5V_REL:   new THREE.Vector3(0.24, 0.11,  0.00),
+          OUT_GND_REL:  new THREE.Vector3(0.38, 0.11,  0.00),
+          OUT_5V_PUMP:  new THREE.Vector3(0.24, 0.11,  0.18),
+          OUT_GND_PUMP: new THREE.Vector3(0.38, 0.11,  0.18)
+        },
+        {
+          assembled: { pos: new THREE.Vector3(1.16, 0.06, 0.34),   rot: new THREE.Euler(0, 0, 0), scale: 0.58 },
+          depth:     { pos: new THREE.Vector3(1.16, 0.06, 0.34),   rot: new THREE.Euler(0, 0, 0), scale: 0.58 },
+          exploded:  { pos: new THREE.Vector3(1.42, 0.58, 0.85),   rot: new THREE.Euler(0, 0, 0), scale: 0.85 },
+          wiring:    { pos: new THREE.Vector3(-2.15, 0.02, -0.22), rot: new THREE.Euler(0, 0, 0), scale: 1.05 }
+        }
+      );
+
+      // ------------------------------------------------------------------
+      // 6. CASING ELEKTRONIK DAUR ULANG ("IoT Smart Garden")
+      // ------------------------------------------------------------------
+      const caseG = new THREE.Group();
+      // Alas casing
+      const cBase = new THREE.Mesh(
+        new THREE.BoxGeometry(1.56, 0.05, 1.18),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.72 })
+      );
+      cBase.position.y = 0.025;
+      cBase.receiveShadow = true;
+      caseG.add(cBase);
+
+      // Dinding & tutup wadah daur ulang
+      const shellBodyMat = new THREE.MeshPhysicalMaterial({ color: 0xd1fae5, roughness: 0.48, transparent: true, opacity: 0.94 });
+      const shellLidMat = new THREE.MeshPhysicalMaterial({ color: 0x059669, roughness: 0.42, transparent: true, opacity: 0.96 });
+
+      const wF = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.50, 0.035), shellBodyMat); wF.position.set(0, 0.30, 0.58);
+      const wB = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.50, 0.035), shellBodyMat); wB.position.set(0, 0.30, -0.58);
+      const wL = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.50, 1.14), shellBodyMat); wL.position.set(-0.78, 0.30, 0);
+      const wR = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.50, 1.14), shellBodyMat); wR.position.set(0.78, 0.30, 0);
+      const lid = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.065, 1.24), shellLidMat); lid.position.set(0, 0.58, 0);
+
+      const sticker = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.96, 0.30),
+        new THREE.MeshBasicMaterial({ map: createCanvasBadge('IoT SMART GARDEN', 'WADAH DAUR ULANG • ECO'), transparent: true, opacity: 0.98 })
+      );
+      sticker.position.set(0, 0.30, 0.602);
+
+      [wF, wB, wL, wR, lid, sticker].forEach((m) => {
+        m.castShadow = true;
+        caseG.add(m);
+        S3D.casingShellMeshes.push(m);
+      });
+
+      tagModuleClickable(caseG, 'casing');
+      registerModule(
+        'casing',
+        caseG,
+        {},
+        {
+          assembled: { pos: new THREE.Vector3(0.98, 0.0, 0.08),  rot: new THREE.Euler(0, 0, 0), scale: 1.0 },
+          depth:     { pos: new THREE.Vector3(0.98, 0.0, 0.08),  rot: new THREE.Euler(0, 0, 0), scale: 1.0 },
+          exploded:  { pos: new THREE.Vector3(0.98, 1.65, 0.08), rot: new THREE.Euler(0, 0, 0), scale: 0.92 },
+          wiring:    { pos: new THREE.Vector3(0.98, -8.0, 0.08), rot: new THREE.Euler(0, 0, 0), scale: 0.01 }
+        }
+      );
+    }
+
+    /**
+     * 7.4 Pembangunan 11 Jalur Kabel 3D Pin-to-Pin (Dengan Hitbox Klik!)
+     */
+    function getWorldPinPos(modKey, pinName) {
+      const mod = S3D.modules[modKey];
+      const localPin = (mod && mod.pins[pinName]) ? mod.pins[pinName] : new THREE.Vector3();
+      mod.group.updateMatrixWorld(true);
+      return localPin.clone().applyMatrix4(mod.group.matrixWorld);
+    }
+
+    function rebuildAllWires() {
+      // Bersihkan kabel & hitbox lama
+      S3D.wireObjects.forEach((wo) => {
+        S3D.wireGroup.remove(wo.mesh, wo.hitMesh);
+        wo.mesh.geometry.dispose();
+        wo.mesh.material.dispose();
+        wo.hitMesh.geometry.dispose();
+        wo.hitMesh.material.dispose();
+        wo.pulses.forEach((p) => {
+          S3D.wireGroup.remove(p.mesh);
+          p.mesh.geometry.dispose();
+          p.mesh.material.dispose();
+        });
+      });
+      S3D.wireObjects = [];
+      S3D.wireHitboxes = [];
+
+      const isWiring = State.viewMode === 'wiring';
+      const visRadius = isWiring ? 0.018 : 0.011;
+      const hitRadius = isWiring ? 0.058 : 0.036; // Hitbox 3x lebih lebar agar sangat mudah diklik!
+
+      WIRE_SPECS.forEach((spec, idx) => {
+        const pA = getWorldPinPos(spec.from[0], spec.from[1]);
+        const pB = getWorldPinPos(spec.to[0], spec.to[1]);
+
+        let pts;
+        if (isWiring) {
+          // Routing rapi bertingkat di atas papan Skema Wiring 3D agar tidak saling bertabrakan
+          const yLane = 0.075 + (idx % 6) * 0.030;
+          const midX = (pA.x + pB.x) * 0.5 + ((idx % 3) - 1) * 0.16;
+          pts = [
+            pA,
+            new THREE.Vector3(pA.x, yLane, pA.z),
+            new THREE.Vector3(midX, yLane, pA.z),
+            new THREE.Vector3(midX, yLane, pB.z),
+            new THREE.Vector3(pB.x, yLane, pB.z),
+            pB
+          ];
+        } else {
+          const mid = pA.clone().lerp(pB, 0.5);
+          mid.y += spec.lift * (State.viewMode === 'exploded' ? 1.4 : 0.65);
+          const q1 = pA.clone().lerp(mid, 0.5);
+          const q2 = mid.clone().lerp(pB, 0.5);
+          pts = [pA, q1, mid, q2, pB];
+        }
+
+        const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', isWiring ? 0.15 : 0.5);
+
+        // Mesh Kabel Visual
+        const mat = new THREE.MeshStandardMaterial({
+          color: spec.threeColor,
+          emissive: spec.threeColor,
+          emissiveIntensity: 0.25,
+          roughness: 0.34,
+          transparent: true,
+          opacity: 0.95
+        });
+        const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, isWiring ? 34 : 20, visRadius, 8, false), mat);
+        S3D.wireGroup.add(mesh);
+
+        // Mesh Hitbox Transparan untuk Klik & Hover Presisi
+        const hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+        const hitMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, isWiring ? 24 : 16, hitRadius, 6, false), hitMat);
+        hitMesh.userData.clickType = 'wire';
+        hitMesh.userData.wireId = spec.id;
+        S3D.wireGroup.add(hitMesh);
+        S3D.wireHitboxes.push(hitMesh);
+
+        // 2 Titik Cahaya Pulsa Sinyal/Arus Bergerak
+        const pulses = [];
+        for (let i = 0; i < 2; i++) {
+          const pMesh = new THREE.Mesh(
+            new THREE.SphereGeometry(isWiring ? 0.036 : 0.022, 10, 10),
+            new THREE.MeshBasicMaterial({ color: 0xffffff })
+          );
+          pMesh.visible = false;
+          S3D.wireGroup.add(pMesh);
+          pulses.push({ mesh: pMesh, t: i * 0.5 });
+        }
+
+        S3D.wireObjects.push({ spec, curve, pA, pB, mesh, mat, hitMesh, pulses });
+      });
+
+      refreshWireHighlightsAndMarkers();
+    }
+
+    /**
+     * Highlight Cerdas:
+     * - Jika 1 KABEL diklik: kabel itu menyala terang + 2 cincin pin asal/tujuan + kabel lain meredup transparan
+     * - Jika 1 MODUL diklik: semua kabel terhubung ke modul itu menyala terang + kabel lain meredup
+     */
+    function refreshWireHighlightsAndMarkers() {
+      const selType = State.selectedType;
+      const selId = State.selectedId;
+
+      S3D.startPinMarker.visible = false;
+      S3D.endPinMarker.visible = false;
+
+      S3D.wireObjects.forEach((wo) => {
+        let highlighted = true;
+        if (selType === 'wire') {
+          highlighted = wo.spec.id === selId;
+          if (highlighted) {
+            S3D.startPinMarker.position.copy(wo.pA);
+            S3D.endPinMarker.position.copy(wo.pB);
+            S3D.startPinMarker.visible = true;
+            S3D.endPinMarker.visible = true;
+          }
+        } else if (selType === 'module') {
+          highlighted = wo.spec.from[0] === selId || wo.spec.to[0] === selId;
+        }
+
+        if (selType) {
+          wo.mat.opacity = highlighted ? 1.0 : 0.11;
+          wo.mat.emissiveIntensity = highlighted ? 1.35 : 0.02;
+          wo.mat.depthWrite = highlighted;
+        } else {
+          wo.mat.opacity = 0.94;
+          wo.mat.emissiveIntensity = 0.28;
+          wo.mat.depthWrite = true;
+        }
+        wo.mat.needsUpdate = true;
+      });
+    }
+
+    function isWireFlowActive(spec) {
+      if (State.selectedType === 'wire') return spec.id === State.selectedId;
+      if (State.selectedType === 'module') return spec.from[0] === State.selectedId || spec.to[0] === State.selectedId;
+      switch (spec.type) {
+        case 'power': return true;
+        case 'soil':  return !State.failSafe;
+        case 'relayCtrl':
+        case 'pump':  return State.isWatering;
+        default:      return false;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 8. MODE TAMPILAN 3D, WADAH POT/POLYBAG, & SELEKSI KABEL/MODUL
+     * =========================================================================
+     */
+    function applyContainerVisibility() {
+      if (!S3D.potGroup || !S3D.polybagGroup) return;
+      const isPot = State.containerType === 'pot';
+      S3D.potGroup.visible = isPot;
+      S3D.polybagGroup.visible = !isPot;
+
+      // Mode Kedalaman Sensor membuat dinding depan pot/polybag & media tanam transparan (irisan)
+      const isDepth = State.viewMode === 'depth';
+      S3D.potFrontMeshes.forEach((m) => {
+        if (m.material) {
+          m.material.opacity = isDepth ? 0.12 : 1.0;
+          m.material.depthWrite = !isDepth;
+          m.material.needsUpdate = true;
+        }
+      });
+      S3D.polybagFrontMeshes.forEach((m) => {
+        if (m.material && m.material.transparent !== undefined) {
+          m.material.opacity = isDepth ? 0.12 : 1.0;
+          m.material.depthWrite = !isDepth;
+          m.material.needsUpdate = true;
+        } else {
+          m.visible = !isDepth;
+        }
+      });
+
+      if (S3D.soilFullMesh) S3D.soilFullMesh.visible = !isDepth;
+      if (S3D.soilCutMesh) S3D.soilCutMesh.visible = isDepth;
+      if (S3D.soilCutFaceMesh) S3D.soilCutFaceMesh.visible = isDepth;
+      if (S3D.rulerGroup) S3D.rulerGroup.visible = isDepth;
+
+      // Update tombol wadah di toolbar
+      DOM.btnContPot.className = isPot
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white transition'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition';
+      DOM.btnContPolybag.className = !isPot
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white transition'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition';
+    }
+
+    function applyCasingShellStyle(mode) {
+      const showCasing = mode !== 'wiring';
+      S3D.modules.casing.group.visible = showCasing;
+      S3D.casingShellMeshes.forEach((m) => {
+        if (!m.material) return;
+        const isXray = mode === 'xray';
+        m.material.opacity = isXray ? 0.15 : 0.94;
+        m.material.depthWrite = !isXray;
+        m.material.needsUpdate = true;
+      });
+    }
+
+    function applyViewModeImmediate(mode) {
+      State.viewMode = mode;
+      const layoutKey = mode === 'xray' ? 'assembled' : mode;
+      S3D.envProductGroup.visible = mode !== 'wiring';
+      S3D.envWiringGroup.visible = mode === 'wiring';
+      applyCasingShellStyle(mode);
+      applyContainerVisibility();
+
+      // Sinkronkan posisi dinamis sensor tanah
+      const pSoil = computeSoilSensorProductPos();
+      S3D.modules.soil.layouts.assembled.pos.copy(pSoil);
+      S3D.modules.soil.layouts.depth.pos.copy(pSoil);
+
+      Object.values(S3D.modules).forEach((m) => {
+        const L = m.layouts[layoutKey];
+        m.group.position.copy(L.pos);
+        m.group.rotation.copy(L.rot);
+        m.group.scale.setScalar(L.scale);
+        m.targetPos.copy(L.pos);
+        m.targetRot.copy(L.rot);
+        m.targetScale = L.scale;
+      });
+      rebuildAllWires();
+    }
+
+    function switchViewMode(mode, moveCamera = true) {
+      State.viewMode = mode;
+      const layoutKey = mode === 'xray' ? 'assembled' : mode;
+
+      // Update tombol mode di toolbar
+      document.querySelectorAll('.viewmode-btn').forEach((b) => {
+        const act = b.dataset.viewmode === mode;
+        if (act) {
+          b.className = 'viewmode-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition bg-emerald-600 text-white shadow-md shadow-emerald-500/20';
+        } else if (b.dataset.viewmode === 'depth') {
+          b.className = 'viewmode-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition bg-slate-800/90 hover:bg-slate-700 text-amber-300 border border-amber-500/35';
+        } else if (b.dataset.viewmode === 'wiring') {
+          b.className = 'viewmode-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition bg-slate-800/90 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40';
+        } else {
+          b.className = 'viewmode-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700';
+        }
+      });
+
+      // Tampilkan / sembunyikan overlay Kedalaman Sensor
+      DOM.depthPanel.classList.toggle('hidden', mode !== 'depth');
+
+      S3D.envProductGroup.visible = mode !== 'wiring';
+      S3D.envWiringGroup.visible = mode === 'wiring';
+      applyCasingShellStyle(mode);
+      applyContainerVisibility();
+
+      // Update posisi sensor tanah sebelum transisi
+      const pSoil = computeSoilSensorProductPos();
+      S3D.modules.soil.layouts.assembled.pos.copy(pSoil);
+      S3D.modules.soil.layouts.depth.pos.copy(pSoil);
+
+      Object.values(S3D.modules).forEach((m) => {
+        const L = m.layouts[layoutKey];
+        m.targetPos.copy(L.pos);
+        m.targetRot.copy(L.rot);
+        m.targetScale = L.scale;
+      });
+
+      S3D.isTransitioning = true;
+      S3D.wireRebuildCooldown = 0.05;
+
+      if (moveCamera) {
+        const def = S3D.viewDefaults[mode];
+        animateCamera(def.pos, def.target);
+      }
+      updateAllUI();
+    }
+
+    function animateCamera(endPos, endTarget) {
+      if (!S3D.ready) return;
+      S3D.camAnim.active = true;
+      S3D.camAnim.progress = 0;
+      S3D.camAnim.startPos.copy(S3D.camera.position);
+      S3D.camAnim.endPos.copy(endPos);
+      S3D.camAnim.startTarget.copy(S3D.controls ? S3D.controls.target : new THREE.Vector3());
+      S3D.camAnim.endTarget.copy(endTarget);
+    }
+
+    /**
+     * SELEKSI 1 JALUR KABEL (Klik di 3D atau dari Sidebar)
+     */
+    function selectWire(wireId, autoSwitchWiring = false) {
+      const spec = WIRE_SPECS.find((w) => w.id === wireId);
+      if (!spec) return;
+
+      // Jika di Mode Rakitan Produk dan kabel ada di dalam casing, ubah ke X-Ray agar kabel terlihat jelas
+      if (autoSwitchWiring && State.viewMode !== 'wiring') {
+        switchViewMode('wiring', false);
+      } else if (State.viewMode === 'assembled' && spec.from[0] !== 'soil' && spec.to[0] !== 'soil') {
+        switchViewMode('xray', false);
+      }
+
+      State.selectedType = 'wire';
+      State.selectedId = wireId;
+      S3D.moduleFocusRing.visible = false;
+
+      // Highlight daftar kabel & reset chip modul
+      updateSidebarSelectionStyles();
+
+      // Isi Floating Card Detail Kabel
+      DOM.fcBadge.textContent = `#${spec.num}`;
+      DOM.fcBadge.style.backgroundColor = `${spec.colorHex}26`;
+      DOM.fcBadge.style.borderColor = `${spec.colorHex}80`;
+      DOM.fcBadge.style.color = '#ffffff';
+      DOM.fcCat.textContent = 'Panduan Jalur Kabel 3D';
+      DOM.fcTitle.textContent = spec.name;
+
+      DOM.fcBody.innerHTML = `
+        <div class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+          <span class="w-4 h-4 rounded-full border border-white/30 shrink-0" style="background:${spec.colorHex}"></span>
+          <div class="text-[11px]">
+            <span class="text-slate-400">Warna Kabel:</span>
+            <strong class="text-white ml-1">${spec.colorName}</strong>
+          </div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5 font-mono text-[11px]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-emerald-400 font-bold">● Dari Pin:</span>
+            <span class="text-white text-right">${spec.fromLabel}</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-amber-400 font-bold">● Ke Pin:</span>
+            <span class="text-white text-right">${spec.toLabel}</span>
+          </div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800/80 leading-relaxed">
+          <span class="text-[10px] font-bold uppercase text-cyan-400 block mb-0.5">Fungsi Jalur</span>
+          <p class="text-slate-200">${spec.func}</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 leading-relaxed">
+          <strong class="text-amber-400">Tips Pemasangan:</strong> ${spec.tips}
+        </div>
+      `;
+      DOM.fcCard.classList.remove('hidden');
+      DOM.navHint.classList.add('md:hidden');
+
+      refreshWireHighlightsAndMarkers();
+
+      // Zoom halus ke lintasan kabel (tunggu sejenak jika baru pindah mode)
+      const zoomToWire = () => {
+        const wo = S3D.wireObjects.find((x) => x.spec.id === wireId);
+        if (!wo) return;
+        const mid = wo.curve.getPointAt(0.5);
+        const span = Math.max(0.95, wo.pA.distanceTo(wo.pB) * 1.15);
+        const offset = State.viewMode === 'wiring'
+          ? new THREE.Vector3(0.15, span * 1.15, span * 0.85)
+          : new THREE.Vector3(span * 0.85, span * 0.72, span * 0.92);
+        animateCamera(mid.clone().add(offset), mid);
+      };
+      if (S3D.isTransitioning) setTimeout(zoomToWire, 360);
+      else zoomToWire();
+    }
+
+    /**
+     * SELEKSI 1 MODUL / KOMPONEN (Klik di 3D atau dari Bar/Sidebar)
+     */
+    function selectModule(modKey) {
+      const spec = MODULE_SPECS[modKey];
+      if (!spec) return;
+
+      // Jika klik casing di Skema Wiring, pindah ke Rakitan Produk
+      if (modKey === 'casing' && State.viewMode === 'wiring') {
+        switchViewMode('assembled', false);
+      } else if (State.viewMode === 'assembled' && ['esp32', 'relay', 'power'].includes(modKey)) {
+        // Otomatis buka X-Ray agar komponen di dalam casing terlihat jelas
+        switchViewMode('xray', false);
+      }
+
+      State.selectedType = 'module';
+      State.selectedId = modKey;
+
+      updateSidebarSelectionStyles();
+
+      DOM.fcBadge.textContent = spec.badge;
+      DOM.fcBadge.style.backgroundColor = 'rgba(16, 185, 129, 0.18)';
+      DOM.fcBadge.style.borderColor = 'rgba(52, 211, 153, 0.45)';
+      DOM.fcBadge.style.color = '#6ee7b7';
+      DOM.fcCat.textContent = spec.category;
+      DOM.fcTitle.textContent = spec.name;
+
+      // Daftar kabel yang terhubung dengan modul ini
+      const relatedWires = WIRE_SPECS.filter((w) => w.from[0] === modKey || w.to[0] === modKey);
+      const pinRows = spec.pins.map((p) => `
+        <tr>
+          <td class="py-1.5 px-2 font-mono font-bold text-emerald-300 whitespace-nowrap">${p.pin}</td>
+          <td class="py-1.5 px-2 text-slate-200">${p.desc}</td>
+        </tr>
+      `).join('');
+
+      const wireBadges = relatedWires.length > 0
+        ? `<div class="pt-1">
+             <span class="text-[10px] font-bold uppercase text-cyan-400 block mb-1">Jalur Kabel Terhubung (Klik untuk Sorot):</span>
+             <div class="flex flex-wrap gap-1.5">
+               ${relatedWires.map((w) => `
+                 <button onclick="selectWire('${w.id}', false)" type="button" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-semibold text-slate-200 transition">
+                   <span class="w-2 h-2 rounded-full" style="background:${w.colorHex}"></span>
+                   <span>#${w.num} ${w.colorName}</span>
+                 </button>
+               `).join('')}
+             </div>
+           </div>`
+        : '';
+
+      DOM.fcBody.innerHTML = `
+        <p class="text-slate-300 leading-relaxed">${spec.desc}</p>
+        <div class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">
+          <span class="text-slate-400">Status Live:</span>
+          <span id="fc-mod-live" class="font-mono font-bold text-emerald-400 text-right">${getModuleLiveText(modKey)}</span>
+        </div>
+        <div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-900/80">
+          <table class="w-full text-[10px] text-left">
+            <thead class="bg-slate-800/80 text-slate-400">
+              <tr>
+                <th class="py-1.5 px-2">Pin / Bagian</th>
+                <th class="py-1.5 px-2">Fungsi Pemasangan</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">${pinRows}</tbody>
+          </table>
+        </div>
+        ${wireBadges}
+        <div class="p-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[10px] text-amber-200 leading-relaxed">
+          <strong class="text-amber-400">Tips Perakitan:</strong> ${spec.tips}
+        </div>
+      `;
+      DOM.fcCard.classList.remove('hidden');
+      DOM.navHint.classList.add('md:hidden');
+
+      refreshWireHighlightsAndMarkers();
+
+      // Zoom kamera & tampilkan ring fokus pada modul
+      const mod = S3D.modules[modKey];
+      if (mod) {
+        const tgt = mod.targetPos.clone();
+        const dist = State.viewMode === 'wiring' ? 1.50 : 1.38;
+        const off = State.viewMode === 'wiring'
+          ? new THREE.Vector3(0.05, dist * 0.95, dist * 0.65)
+          : new THREE.Vector3(dist * 0.72, dist * 0.60, dist * 0.80);
+        animateCamera(tgt.clone().add(off), tgt);
+        S3D.moduleFocusRing.position.set(tgt.x, Math.max(0.02, tgt.y - 0.01), tgt.z);
+        S3D.moduleFocusRing.visible = modKey !== 'casing';
+      }
+    }
+
+    function clearSelection() {
+      State.selectedType = null;
+      State.selectedId = null;
+      DOM.fcCard.classList.add('hidden');
+      DOM.navHint.classList.remove('md:hidden');
+      S3D.moduleFocusRing.visible = false;
+      updateSidebarSelectionStyles();
+      refreshWireHighlightsAndMarkers();
+    }
+
+    function updateSidebarSelectionStyles() {
+      document.querySelectorAll('.mod-chip').forEach((b) => {
+        const act = State.selectedType === 'module' && b.dataset.mod === State.selectedId;
+        b.className = act
+          ? 'mod-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white border border-emerald-400 transition'
+          : 'mod-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition';
+      });
+      document.querySelectorAll('.side-mod-btn').forEach((b) => {
+        const act = State.selectedType === 'module' && b.dataset.mod === State.selectedId;
+        b.classList.toggle('border-emerald-400', act);
+        b.classList.toggle('bg-emerald-500/15', act);
+      });
+      document.querySelectorAll('.side-wire-btn').forEach((b) => {
+        const act = State.selectedType === 'wire' && b.dataset.wire === State.selectedId;
+        b.classList.toggle('border-emerald-400', act);
+        b.classList.toggle('bg-emerald-500/15', act);
+        b.classList.toggle('ring-1', act);
+        b.classList.toggle('ring-emerald-400/60', act);
+      });
+    }
+
+    /**
+     * Raycaster: Prioritaskan klik KABEL pada Mode Wiring/X-Ray, dan dukung klik KOMPONEN di semua mode
+     */
+    function bindCanvasEvents(domEl) {
+      function raycastAt(clientX, clientY) {
+        const rect = domEl.getBoundingClientRect();
+        S3D.pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        S3D.pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        S3D.raycaster.setFromCamera(S3D.pointer, S3D.camera);
+
+        // 1. Cek klik kabel terlebih dahulu (khususnya saat di Skema Wiring, X-Ray, Exploded)
+        const wireHits = S3D.raycaster.intersectObjects(S3D.wireHitboxes, false);
+        const modHits = S3D.raycaster.intersectObjects(S3D.moduleClickables, false)
+          .filter((h) => h.object.visible && (!S3D.casingShellMeshes.includes(h.object) || State.viewMode === 'assembled'));
+
+        // Di Mode Wiring, prioritaskan kabel jika dekat agar panduan kabel sangat mudah diklik
+        if (wireHits.length > 0 && (State.viewMode === 'wiring' || modHits.length === 0 || wireHits[0].distance < modHits[0].distance + 0.08)) {
+          return wireHits[0].object;
+        }
+        if (modHits.length > 0) return modHits[0].object;
+        if (wireHits.length > 0) return wireHits[0].object;
+        return null;
+      }
+
+      domEl.addEventListener('pointerdown', (e) => {
+        S3D.pointerDown = { x: e.clientX, y: e.clientY };
+      });
+
+      domEl.addEventListener('pointermove', (e) => {
+        const hit = raycastAt(e.clientX, e.clientY);
+        if (hit && hit.userData.clickType === 'wire') {
+          const w = WIRE_SPECS.find((x) => x.id === hit.userData.wireId);
+          domEl.style.cursor = 'pointer';
+          DOM.hoverTooltip.textContent = `Kabel #${w.num} (${w.colorName}): ${w.fromLabel} → ${w.toLabel} • Klik untuk Sorot`;
+          DOM.hoverTooltip.style.left = `${Math.min(window.innerWidth - 280, e.clientX + 14)}px`;
+          DOM.hoverTooltip.style.top = `${Math.max(12, e.clientY - 38)}px`;
+          DOM.hoverTooltip.classList.remove('hidden');
+        } else if (hit && hit.userData.clickType === 'module') {
+          const m = MODULE_SPECS[hit.userData.moduleKey];
+          domEl.style.cursor = 'pointer';
+          DOM.hoverTooltip.textContent = `${m.name} • Klik untuk Inspeksi & Pin`;
+          DOM.hoverTooltip.style.left = `${Math.min(window.innerWidth - 260, e.clientX + 14)}px`;
+          DOM.hoverTooltip.style.top = `${Math.max(12, e.clientY - 38)}px`;
+          DOM.hoverTooltip.classList.remove('hidden');
+        } else {
+          domEl.style.cursor = 'grab';
+          DOM.hoverTooltip.classList.add('hidden');
+        }
+      });
+
+      domEl.addEventListener('pointerleave', () => {
+        DOM.hoverTooltip.classList.add('hidden');
+      });
+
+      domEl.addEventListener('pointerup', (e) => {
+        const moved = Math.hypot(e.clientX - S3D.pointerDown.x, e.clientY - S3D.pointerDown.y);
+        if (moved > 6) return; // Drag kamera, bukan klik
+
+        const hit = raycastAt(e.clientX, e.clientY);
+        if (!hit) return;
+        if (hit.userData.clickType === 'wire') {
+          selectWire(hit.userData.wireId, false);
+        } else if (hit.userData.clickType === 'module') {
+          selectModule(hit.userData.moduleKey);
+        }
+      });
+    }
+
+    function resize3D() {
+      if (!S3D.ready || !S3D.container) return;
+      const w = S3D.container.clientWidth;
+      const h = S3D.container.clientHeight;
+      if (w < 10 || h < 10) return;
+      S3D.camera.aspect = w / h;
+      S3D.camera.updateProjectionMatrix();
+      S3D.renderer.setSize(w, h, false);
+    }
+
+    /**
+     * =========================================================================
+     * 9. ANIMATION & REAL-TIME SIMULATION LOOP (60 FPS)
+     * =========================================================================
+     */
+    let lastTs = 0;
+    const soilDryCol = new THREE.Color(0xb68d62);
+    const soilWetCol = new THREE.Color(0x362012);
+    const tmpCol = new THREE.Color();
+
+    function animate(ts) {
+      requestAnimationFrame(animate);
+      const dt = lastTs ? Math.min(0.06, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+      const t = ts * 0.001;
+
+      let dirtyUI = false;
+
+      // ---- A. SIMULASI LOGIKA ESP32 ----
+      if (State.dryingSim && !State.isWatering && !State.failSafe) {
+        State.soilMoisture -= dt * 8.5;
+        dirtyUI = true;
+        if (State.soilMoisture <= State.dryingTarget) {
+          State.soilMoisture = State.dryingTarget;
+          State.dryingSim = false;
+        }
+      }
+
+      if (State.cooldownLeft > 0 && !State.isWatering) {
+        State.cooldownLeft = Math.max(0, State.cooldownLeft - dt);
+        dirtyUI = true;
+      }
+
+      // Penyiraman otomatis ESP32 tetap jalan meski Wi-Fi terputus (Mode Mandiri)
+      if (
+        State.autoMode &&
+        !State.isWatering &&
+        !State.failSafe &&
+        !State.tankEmpty &&
+        State.cooldownLeft <= 0 &&
+        State.tankMl > 60 &&
+        State.soilMoisture < State.threshold
+      ) {
+        startWatering('Otomatis');
+      }
+
+      if (State.isWatering) {
+        State.wateringLeft -= dt;
+        State.soilMoisture = Math.min(96, State.soilMoisture + dt * 5.2);
+        State.tankMl = Math.max(50, State.tankMl - dt * 15);
+        dirtyUI = true;
+        if (State.tankMl <= 55) {
+          State.tankEmpty = true;
+          stopWatering(true, 'Air tandon mencapai 5% — Pompa dihentikan otomatis.');
+        } else if (State.wateringLeft <= 0) {
+          stopWatering(false);
+        }
+      }
+
+      if (dirtyUI) updateAllUI();
+
+      // ---- B. UPDATE VISUAL 3D ----
+      if (S3D.ready) {
+        // 1. Posisi dinamis sensor tanah pada Mode Rakitan / Depth / X-Ray (slider kedalaman + simulasi tercabut)
+        if (State.viewMode === 'assembled' || State.viewMode === 'depth' || State.viewMode === 'xray') {
+          const desiredSoilPos = computeSoilSensorProductPos();
+          const soilMod = S3D.modules.soil;
+          const prevDist = soilMod.targetPos.distanceTo(desiredSoilPos);
+          soilMod.targetPos.copy(desiredSoilPos);
+          if (prevDist > 0.002) {
+            S3D.isTransitioning = true;
+          }
+        }
+
+        // 2. Transisi halus posisi/rotasi/skala modul antar 5 mode
+        if (S3D.isTransitioning) {
+          let maxDiff = 0;
+          Object.values(S3D.modules).forEach((m) => {
+            m.group.position.lerp(m.targetPos, 0.16);
+            m.group.rotation.x += (m.targetRot.x - m.group.rotation.x) * 0.16;
+            m.group.rotation.y += (m.targetRot.y - m.group.rotation.y) * 0.16;
+            m.group.rotation.z += (m.targetRot.z - m.group.rotation.z) * 0.16;
+            const ns = m.group.scale.x + (m.targetScale - m.group.scale.x) * 0.16;
+            m.group.scale.setScalar(ns);
+            maxDiff = Math.max(maxDiff, m.group.position.distanceTo(m.targetPos));
+          });
+
+          S3D.wireRebuildCooldown -= dt;
+          if (S3D.wireRebuildCooldown <= 0) {
+            rebuildAllWires();
+            S3D.wireRebuildCooldown = 0.055;
+          }
+          if (maxDiff < 0.006) {
+            Object.values(S3D.modules).forEach((m) => {
+              m.group.position.copy(m.targetPos);
+              m.group.rotation.copy(m.targetRot);
+              m.group.scale.setScalar(m.targetScale);
+            });
+            S3D.isTransitioning = false;
+            rebuildAllWires();
+          }
+        }
+
+        // 3. Warna tanah dinamis & gerak lembut daun bibit muda
+        const mRatio = Math.max(0, Math.min(1, State.soilMoisture / 100));
+        if (S3D.soilMat) {
+          tmpCol.copy(soilDryCol).lerp(soilWetCol, mRatio);
+          S3D.soilMat.color.copy(tmpCol);
+          S3D.soilMat.roughness = 0.96 - mRatio * 0.36;
+        }
+        const droop = mRatio < 0.34 ? (0.34 - mRatio) * 0.75 : 0;
+        S3D.seedlingLeaves.forEach((lf) => {
+          lf.pivot.rotation.x = lf.baseTilt + droop + Math.sin(t * 1.5 + lf.phase) * 0.03;
+        });
+
+        // 4. Ketinggian air tandon
+        if (S3D.tankWaterMesh) {
+          const tRatio = Math.max(0.05, State.tankMl / State.tankMaxMl);
+          S3D.tankWaterMesh.scale.y += (tRatio - S3D.tankWaterMesh.scale.y) * 0.12;
+          S3D.tankWaterMesh.position.y = 0.04 + (0.62 * S3D.tankWaterMesh.scale.y) / 2;
+        }
+
+        // 5. Aliran air pada selang & cipratan saat pompa menyala
+        if (State.isWatering && State.viewMode !== 'wiring') {
+          S3D.tubeDrops.forEach((d) => {
+            d.t = (d.t + dt * 0.95) % 1;
+            d.mesh.position.copy(S3D.tubeCurve.getPointAt(d.t));
+            d.mesh.visible = true;
+          });
+          S3D.splashDrops.forEach((s) => {
+            s.p = (s.p + dt * 2.4) % 1;
+            s.mesh.position.set(-1.12 + s.ox * s.p, 0.96 - s.p * s.p * 0.11, 0.06 + s.oz * s.p);
+            s.mesh.visible = true;
+          });
+          const rp = (t * 2.3) % 1;
+          S3D.rippleRing.scale.setScalar(0.6 + rp * 2.1);
+          S3D.rippleRing.material.opacity = (1 - rp) * 0.7;
+        } else {
+          S3D.tubeDrops.forEach((d) => { d.mesh.visible = false; });
+          S3D.splashDrops.forEach((s) => { s.mesh.visible = false; });
+          if (S3D.rippleRing) S3D.rippleRing.material.opacity = 0;
+        }
+
+        // 6. LED Relay Aktif & LED Wi-Fi ESP32
+        if (S3D.relayActiveLedMat) {
+          S3D.relayActiveLedMat.emissiveIntensity = State.isWatering ? 2.6 : 0.05;
+          S3D.relayPointLight.intensity = State.isWatering ? 1.15 : 0;
+        }
+        if (S3D.espWifiLedMat) {
+          S3D.espWifiLedMat.emissiveIntensity = State.wifiOnline ? (1.4 + Math.sin(t * 3.5) * 0.5) : 0.04;
+        }
+
+        // 7. Animasi Pulsa Cahaya pada 11 Kabel 3D
+        S3D.wireObjects.forEach((wo) => {
+          const active = isWireFlowActive(wo.spec);
+          const speed = (wo.spec.type === 'pump' || State.selectedType === 'wire') ? 0.72 : 0.42;
+          wo.pulses.forEach((p) => {
+            if (active) {
+              p.t = (p.t + dt * speed) % 1;
+              p.mesh.position.copy(wo.curve.getPointAt(p.t));
+              p.mesh.visible = true;
+            } else {
+              p.mesh.visible = false;
+            }
+          });
+        });
+
+        // 8. Animasi Cincin Penanda Pin Asal/Tujuan & Fokus Modul
+        const ringPulse = 1 + Math.sin(t * 5.0) * 0.16;
+        if (S3D.startPinMarker.visible) S3D.startPinMarker.scale.setScalar(ringPulse);
+        if (S3D.endPinMarker.visible) S3D.endPinMarker.scale.setScalar(ringPulse);
+        if (S3D.moduleFocusRing.visible) {
+          S3D.moduleFocusRing.scale.setScalar(1 + Math.sin(t * 4.2) * 0.10);
+          if (State.selectedType === 'module' && S3D.modules[State.selectedId]) {
+            const p = S3D.modules[State.selectedId].group.position;
+            S3D.moduleFocusRing.position.set(p.x, Math.max(0.02, p.y - 0.01), p.z);
+          }
+        }
+
+        // 9. Animasi Kamera Halus
+        if (S3D.camAnim.active) {
+          S3D.camAnim.progress = Math.min(1, S3D.camAnim.progress + dt * 2.2);
+          const ease = 1 - Math.pow(1 - S3D.camAnim.progress, 3);
+          S3D.camera.position.lerpVectors(S3D.camAnim.startPos, S3D.camAnim.endPos, ease);
+          if (S3D.controls) S3D.controls.target.lerpVectors(S3D.camAnim.startTarget, S3D.camAnim.endTarget, ease);
+          else S3D.camera.lookAt(S3D.camAnim.endTarget);
+          if (S3D.camAnim.progress >= 1) S3D.camAnim.active = false;
+        }
+
+        if (S3D.controls) S3D.controls.update();
+        S3D.renderer.render(S3D.scene, S3D.camera);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 10. RENDER DAFTAR SIDEBAR & PENGIKATAN EVENT
+     * =========================================================================
+     */
+    function renderSidebarLists() {
+      // 11 Jalur Kabel Interaktif
+      DOM.sidebarWireList.innerHTML = WIRE_SPECS.map((w) => `
+        <button data-wire="${w.id}" type="button" class="side-wire-btn w-full text-left p-2 rounded-xl bg-slate-950/85 hover:bg-slate-800/90 border border-slate-800 transition flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-5 h-5 rounded-md font-mono font-bold text-[10px] flex items-center justify-center text-white shrink-0 border border-white/25" style="background:${w.colorHex}">${w.num}</span>
+            <div class="min-w-0">
+              <p class="text-[11px] font-bold text-white truncate">${w.name}</p>
+              <p class="text-[10px] font-mono text-slate-400 truncate">${w.fromLabel} → ${w.toLabel}</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-semibold text-cyan-400 shrink-0">Sorot</span>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.side-wire-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          selectWire(b.dataset.wire, true);
+          if (window.innerWidth < 1024) switchMobileView('3d');
+        });
+      });
+
+      // 6 Komponen Utama
+      DOM.sidebarModList.innerHTML = Object.values(MODULE_SPECS).map((m) => `
+        <button data-mod="${m.key}" type="button" class="side-mod-btn w-full text-left p-2 rounded-xl bg-slate-950/85 hover:bg-slate-800/90 border border-slate-800 transition flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-10 h-7 rounded-lg bg-slate-900 border border-slate-700 text-emerald-400 font-mono font-bold text-[9px] flex items-center justify-center shrink-0">${m.badge}</span>
+            <div class="min-w-0">
+              <p class="text-[11px] font-bold text-white truncate">${m.name}</p>
+              <p class="text-[10px] text-slate-400 truncate">${m.category}</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-semibold text-emerald-400 shrink-0">Detail →</span>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.side-mod-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          selectModule(b.dataset.mod);
+          if (window.innerWidth < 1024) switchMobileView('3d');
+        });
+      });
+    }
+
+    function switchMobileView(which) {
+      const is3D = which === '3d';
+      DOM.section3D.classList.toggle('hidden', !is3D);
+      DOM.section3D.classList.toggle('flex', is3D);
+      DOM.sectionPanel.classList.toggle('hidden', is3D);
+      DOM.sectionPanel.classList.toggle('flex', !is3D);
+      DOM.mobTab3D.className = is3D ? 'py-2 px-3 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition' : 'py-2 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      DOM.mobTabPanel.className = !is3D ? 'py-2 px-3 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition' : 'py-2 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      if (is3D) setTimeout(resize3D, 40);
+    }
+
+    function switchRightTab(tab) {
+      ['wiring', 'cases', 'app'].forEach((k) => {
+        document.getElementById(`rtab-${k}`).classList.toggle('hidden', k !== tab);
+      });
+      document.querySelectorAll('.rtab-btn').forEach((b) => {
+        const act = b.dataset.rtab === tab;
+        b.className = act
+          ? 'rtab-btn py-2 px-2 rounded-xl text-xs font-bold transition bg-emerald-600 text-white shadow-sm'
+          : 'rtab-btn py-2 px-2 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white hover:bg-slate-800/80';
+      });
+    }
+
+    function bindEvents() {
+      // Mobile Tabs
+      DOM.mobTab3D.addEventListener('click', () => switchMobileView('3d'));
+      DOM.mobTabPanel.addEventListener('click', () => switchMobileView('panel'));
+
+      // Panel Kanan 3 Tab
+      document.querySelectorAll('.rtab-btn').forEach((b) => {
+        b.addEventListener('click', () => switchRightTab(b.dataset.rtab));
+      });
+
+      // 5 Mode Tampilan 3D
+      document.querySelectorAll('.viewmode-btn').forEach((b) => {
+        b.addEventListener('click', () => switchViewMode(b.dataset.viewmode, true));
+      });
+
+      document.getElementById('btn-open-wiring-3d').addEventListener('click', () => {
+        switchViewMode('wiring', true);
+        if (window.innerWidth < 1024) switchMobileView('3d');
+      });
+      document.getElementById('btn-open-depth-3d').addEventListener('click', () => {
+        switchViewMode('depth', true);
+        if (window.innerWidth < 1024) switchMobileView('3d');
+      });
+
+      // Pilihan Wadah: Pot Kecil vs Polybag Bibit
+      DOM.btnContPot.addEventListener('click', () => {
+        State.containerType = 'pot';
+        applyContainerVisibility();
+        updateAllUI();
+        showToast('Wadah diubah ke Pot Kecil.', 'emerald');
+      });
+      DOM.btnContPolybag.addEventListener('click', () => {
+        State.containerType = 'polybag';
+        applyContainerVisibility();
+        updateAllUI();
+        showToast('Wadah diubah ke Polybag Bibit (semai hitam).', 'emerald');
+      });
+
+      // Slider Kedalaman Sensor (1 - 8 cm)
+      DOM.depthSlider.addEventListener('input', (e) => {
+        State.sensorDepthCm = parseFloat(e.target.value);
+        if (State.failSafe) State.failSafe = false;
+        updateAllUI();
+      });
+
+      // Reset Kamera & Tutup Kartu
+      document.getElementById('btn-reset-cam').addEventListener('click', () => {
+        clearSelection();
+        const def = S3D.viewDefaults[State.viewMode];
+        animateCamera(def.pos, def.target);
+      });
+      DOM.fcBtnClose.addEventListener('click', clearSelection);
+
+      // Bar 6 Komponen di bawah 3D
+      document.querySelectorAll('.mod-chip').forEach((b) => {
+        b.addEventListener('click', () => selectModule(b.dataset.mod));
+      });
+
+      // 7 Tombol Kondisi Lapangan
+      document.querySelectorAll('.case-btn').forEach((b) => {
+        b.addEventListener('click', () => runCaseScenario(b.dataset.case));
+      });
+
+      DOM.btnSkipCd.addEventListener('click', () => {
+        State.cooldownLeft = 0;
+        showToast('Jeda resap air diselesaikan.', 'cyan');
+        updateAllUI();
+      });
+
+      document.getElementById('btn-refill-quick').addEventListener('click', refillTank);
+      DOM.appBtnRefill.addEventListener('click', refillTank);
+
+      // Tab Aplikasi Kontrol
+      document.querySelectorAll('.prof-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          State.profile = b.dataset.profile;
+          State.profileName = b.dataset.name;
+          State.threshold = parseInt(b.dataset.th, 10);
+          document.querySelectorAll('.prof-btn').forEach((x) => {
+            const act = x === b;
+            x.className = act
+              ? 'prof-btn p-2 rounded-xl border border-emerald-500 bg-emerald-500/15 text-left transition'
+              : 'prof-btn p-2 rounded-xl border border-slate-800 bg-slate-900 hover:border-slate-600 text-left transition';
+          });
+          showToast(`Profil ${State.profileName} aktif (Batas < ${State.threshold}%).`, 'emerald');
+          updateAllUI();
+        });
+      });
+
+      DOM.appThSlider.addEventListener('input', (e) => {
+        State.threshold = parseInt(e.target.value, 10);
+        updateAllUI();
+      });
+
+      DOM.appModeAuto.addEventListener('click', () => {
+        State.autoMode = true;
+        updateAllUI();
+      });
+      DOM.appModeManual.addEventListener('click', () => {
+        State.autoMode = false;
+        updateAllUI();
+      });
+      DOM.appBtnWater.addEventListener('click', () => startWatering('Manual'));
+    }
+
+    // Ekspor fungsi global agar tombol jalur kabel di dalam floating card berfungsi
+    window.selectWire = selectWire;
+
+    window.onload = function () {
+      renderSidebarLists();
+      bindEvents();
+      renderLogs();
+      init3D();
+      // Isi kartu informasi kondisi awal
+      const c0 = CASE_DATA.ideal;
+      DOM.caseInfoTag.textContent = c0.tag;
+      DOM.caseInfoTitle.textContent = c0.title;
+      DOM.caseInfoWhat.textContent = c0.what;
+      DOM.caseInfoBenefit.textContent = c0.benefit;
+      updateAllUI();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
