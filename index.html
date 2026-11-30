@@ -144,7 +144,7 @@
             <span class="hidden sm:inline">IoT Smart Garden — Purwarupa 3D &amp; Simulasi Sistem Penyiraman Bibit Otomatis</span>
           </h1>
           <p class="text-[10px] sm:text-[11px] text-emerald-400/90 font-medium truncate">
-            Program Studi Informatika • Universitas Nurul Huda
+            Program Studi Informatika • Universitas Nurul Huda <span class="text-slate-600 mx-1">•</span> <span class="text-slate-200 font-semibold">Created by Zuhal</span>
           </p>
         </div>
       </div>
@@ -701,6 +701,14 @@
       </div>
     </aside>
   </main>
+
+  <!-- ==================== FOOTER KREDIT ==================== -->
+  <footer class="border-t border-slate-800/80 bg-slate-950/90 py-2 px-4">
+    <div class="max-w-[1800px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-[10px] sm:text-[11px] text-slate-400">
+      <span>IoT Smart Garden — Purwarupa 3D &amp; Simulasi Penyiraman Bibit Otomatis</span>
+      <span class="font-semibold text-emerald-400">Created by Zuhal</span>
+    </div>
+  </footer>
 
   <!-- ==================== SCRIPT UTAMA ==================== -->
   <script>
@@ -3045,6 +3053,99 @@
           <strong class="text-amber-400">Tips Pemasangan:</strong> ${spec.tips}
         </div>
       `;
+      DOM.fcCard.classList.remove('hidden');
+      setInspectMinimized(false);
+      DOM.navHint.classList.add('hidden');
+      if (window.innerWidth < 640 && State.viewMode === 'depth') {
+        DOM.depthPanel.classList.add('hidden');
+      }
+
+      refreshWireHighlightsAndMarkers();
+
+      // Arahkan kamera ke titik tengah jalur kabel yang disorot
+      const zoomToWire = () => {
+        const wo = S3D.wireObjects.find((x) => x.spec.id === wireId);
+        if (!wo) return;
+        const mid = wo.pA.clone().lerp(wo.pB, 0.5);
+        const span = Math.max(0.95, wo.pA.distanceTo(wo.pB) * 1.18);
+        const offset = State.viewMode === 'wiring'
+          ? new THREE.Vector3(0.0, span * 1.25, span * 0.85)
+          : new THREE.Vector3(span * 0.85, span * 0.72, span * 0.95);
+        animateCamera(getAdaptedCameraPos(mid.clone().add(offset), mid), mid);
+      };
+      if (S3D.isTransitioning) setTimeout(zoomToWire, 360);
+      else zoomToWire();
+    }
+
+    /**
+     * SELEKSI 1 KOMPONEN UTAMA (Klik di 3D, Bar Bawah, atau Sidebar)
+     */
+    function selectModule(modKey) {
+      const spec = MODULE_SPECS[modKey];
+      if (!spec) return;
+
+      // Jika komponen berada di dalam casing dan mode masih Rakitan Produk, aktifkan Mode X-Ray
+      if (State.viewMode === 'assembled' && (modKey === 'esp32' || modKey === 'relay' || modKey === 'power')) {
+        switchViewMode('xray', false);
+      }
+
+      State.selectedType = 'module';
+      State.selectedId = modKey;
+
+      updateSidebarSelectionStyles();
+
+      // Ambil daftar kabel yang terhubung ke komponen ini
+      const relatedWires = WIRE_SPECS.filter((w) => w.from[0] === modKey || w.to[0] === modKey);
+      const wiresHtml = relatedWires.length > 0
+        ? `
+          <div class="space-y-1.5">
+            <span class="text-[10px] font-bold uppercase text-cyan-400 block">Jalur Kabel Terhubung (${relatedWires.length})</span>
+            <div class="space-y-1">
+              ${relatedWires.map((w) => `
+                <button type="button" onclick="window.selectWire('${w.id}', false)" class="w-full text-left px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between gap-2 transition">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${w.colorHex}"></span>
+                    <span class="font-mono text-[10px] text-slate-200 truncate">#${w.num} ${w.fromLabel} → ${w.toLabel}</span>
+                  </div>
+                  <span class="text-[9px] font-bold text-cyan-400 shrink-0">Sorot</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `
+        : '';
+
+      // Isi Floating Card Detail Komponen
+      DOM.fcBadge.textContent = spec.badge;
+      DOM.fcBadge.style.backgroundColor = 'rgba(16, 185, 129, 0.2)';
+      DOM.fcBadge.style.borderColor = 'rgba(52, 211, 153, 0.45)';
+      DOM.fcBadge.style.color = '#6ee7b7';
+      DOM.fcCat.textContent = spec.category;
+      DOM.fcTitle.textContent = spec.name;
+
+      DOM.fcBody.innerHTML = `
+        <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/35">
+          <span class="text-[10px] font-bold uppercase text-emerald-400 block mb-0.5">Status Real-Time</span>
+          <p id="fc-mod-live" class="font-mono text-[11px] font-semibold text-white">${getModuleLiveText(modKey)}</p>
+        </div>
+        <p class="text-slate-200 leading-relaxed">${spec.desc}</p>
+        <div class="space-y-1">
+          <span class="text-[10px] font-bold uppercase text-slate-400 block">Pin &amp; Bagian Penting</span>
+          <div class="space-y-1">
+            ${spec.pins.map((p) => `
+              <div class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 flex items-start justify-between gap-2">
+                <span class="font-mono font-bold text-emerald-300 shrink-0">${p.pin}</span>
+                <span class="text-slate-300 text-right">${p.desc}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        ${wiresHtml}
+        <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 leading-relaxed">
+          <strong class="text-amber-400">Tips Pemasangan:</strong> ${spec.tips}
+        </div>
+      `;
+
       DOM.fcCard.classList.remove('hidden');
       setInspectMinimized(false);
       DOM.navHint.classList.add('hidden');
