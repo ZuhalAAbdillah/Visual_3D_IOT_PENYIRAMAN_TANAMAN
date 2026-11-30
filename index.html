@@ -265,7 +265,7 @@
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Irisan Kedalaman Sensor</span>
             <div class="flex items-center gap-1.5">
               <span id="depth-cm-badge" class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-mono font-bold text-[11px]">5.0 cm</span>
-              <button id="btn-toggle-depth-body" type="button" class="sm:hidden px-1.5 py-0.5 rounded-md bg-slate-800 text-[10px] font-semibold text-slate-300 border border-slate-700">
+              <button id="btn-toggle-depth-body" type="button" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-slate-300 border border-slate-700 transition">
                 Ringkas
               </button>
             </div>
@@ -319,25 +319,33 @@
         </div>
 
         <!-- Floating Card Inspeksi KOMPONEN atau JALUR KABEL (Bottom Sheet di HP, Kiri Bawah di Desktop) -->
-        <div id="floating-inspect-card" class="hidden absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-auto sm:w-[410px] max-h-[56%] sm:max-h-[68%] overflow-y-auto dark-scroll z-20 bg-slate-950/95 backdrop-blur-xl rounded-2xl p-3 sm:p-3.5 border border-emerald-500/45 shadow-2xl">
+        <div id="floating-inspect-card" class="hidden absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-auto sm:w-[410px] max-h-[56%] sm:max-h-[68%] overflow-y-auto dark-scroll z-20 bg-slate-950/95 backdrop-blur-xl rounded-2xl p-3 sm:p-3.5 border border-emerald-500/45 shadow-2xl transition-all duration-200">
           <!-- Handle indikator ringkas khusus HP -->
-          <div class="sm:hidden w-9 h-1 rounded-full bg-slate-700 mx-auto mb-2"></div>
+          <div id="fc-mobile-handle" class="sm:hidden w-9 h-1 rounded-full bg-slate-700 mx-auto mb-2 cursor-pointer"></div>
           <!-- Header Kartu -->
-          <div class="flex items-start justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <div id="fc-header-toggle" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer select-none" title="Klik untuk memperkecil atau memperluas detail">
               <div id="fc-badge" class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center font-mono font-bold text-[11px] shrink-0">
                 MCU
               </div>
               <div class="min-w-0">
-                <span id="fc-cat" class="text-[10px] font-bold uppercase tracking-wider text-cyan-400 block">Kategori</span>
+                <span id="fc-cat" class="text-[10px] font-bold uppercase tracking-wider text-cyan-400 block truncate">Kategori</span>
                 <h3 id="fc-title" class="text-sm font-extrabold text-white leading-tight truncate">Judul</h3>
               </div>
             </div>
-            <button id="fc-btn-close" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0" aria-label="Tutup detail">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="fc-btn-minimize" type="button" class="px-2 py-1 rounded-lg text-[10px] font-semibold text-slate-300 hover:text-white bg-slate-800/90 hover:bg-slate-700 border border-slate-700 transition flex items-center gap-1" aria-label="Perkecil detail" title="Perkecil / Perluas detail">
+                <span id="fc-min-label">Ringkas</span>
+                <svg id="fc-min-icon" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <button id="fc-btn-close" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0" aria-label="Tutup detail" title="Tutup & hapus sorotan">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
           </div>
 
           <!-- Konten Dinamis: Mode Kabel vs Mode Modul -->
@@ -962,6 +970,7 @@
       sensorDepthCm: 5.0,           // 1.0 .. 8.0 cm
       selectedType: null,           // 'module' | 'wire' | null
       selectedId: null,             // moduleKey atau wireId
+      fcMinimized: false,
       activeCase: 'ideal',
       profile: 'cabai',
       profileName: 'Bibit Cabai / Sayuran',
@@ -1024,10 +1033,15 @@
       hoverTooltip: document.getElementById('hover-tooltip'),
       navHint: document.getElementById('nav-hint'),
       fcCard: document.getElementById('floating-inspect-card'),
+      fcMobileHandle: document.getElementById('fc-mobile-handle'),
+      fcHeaderToggle: document.getElementById('fc-header-toggle'),
       fcBadge: document.getElementById('fc-badge'),
       fcCat: document.getElementById('fc-cat'),
       fcTitle: document.getElementById('fc-title'),
       fcBody: document.getElementById('fc-body'),
+      fcBtnMinimize: document.getElementById('fc-btn-minimize'),
+      fcMinLabel: document.getElementById('fc-min-label'),
+      fcMinIcon: document.getElementById('fc-min-icon'),
       fcBtnClose: document.getElementById('fc-btn-close'),
       sidebarWireList: document.getElementById('sidebar-wire-list'),
       sidebarModList: document.getElementById('sidebar-module-list'),
@@ -3032,6 +3046,7 @@
         </div>
       `;
       DOM.fcCard.classList.remove('hidden');
+      setInspectMinimized(false);
       DOM.navHint.classList.add('hidden');
       if (window.innerWidth < 640 && State.viewMode === 'depth') {
         DOM.depthPanel.classList.add('hidden');
@@ -3039,118 +3054,42 @@
 
       refreshWireHighlightsAndMarkers();
 
-      // Zoom halus ke lintasan kabel (tunggu sejenak jika baru pindah mode)
-      const zoomToWire = () => {
-        const wo = S3D.wireObjects.find((x) => x.spec.id === wireId);
-        if (!wo) return;
-        const mid = wo.curve.getPointAt(0.5);
-        const span = Math.max(0.95, wo.pA.distanceTo(wo.pB) * 1.15);
+      // Tampilkan cincin fokus & zoom halus ke komponen yang dipilih
+      const zoomToModule = () => {
+        const mod = S3D.modules[modKey];
+        if (!mod) return;
+        const pos = mod.group.position.clone();
+        S3D.moduleFocusRing.position.set(pos.x, Math.max(0.02, pos.y - 0.01), pos.z);
+        S3D.moduleFocusRing.visible = modKey !== 'casing';
+
+        const dist = modKey === 'casing' ? 2.1 : (State.viewMode === 'wiring' ? 1.55 : 1.35);
         const offset = State.viewMode === 'wiring'
-          ? new THREE.Vector3(0.15, span * 1.15, span * 0.85)
-          : new THREE.Vector3(span * 0.85, span * 0.72, span * 0.92);
-        animateCamera(getAdaptedCameraPos(mid.clone().add(offset), mid), mid);
+          ? new THREE.Vector3(0.0, dist * 1.15, dist * 0.85)
+          : new THREE.Vector3(dist * 0.85, dist * 0.68, dist * 0.95);
+        animateCamera(getAdaptedCameraPos(pos.clone().add(offset), pos), pos);
       };
-      if (S3D.isTransitioning) setTimeout(zoomToWire, 360);
-      else zoomToWire();
+      if (S3D.isTransitioning) setTimeout(zoomToModule, 360);
+      else zoomToModule();
     }
 
-    /**
-     * SELEKSI 1 MODUL / KOMPONEN (Klik di 3D atau dari Bar/Sidebar)
-     */
-    function selectModule(modKey) {
-      const spec = MODULE_SPECS[modKey];
-      if (!spec) return;
-
-      // Jika klik casing di Skema Wiring, pindah ke Rakitan Produk
-      if (modKey === 'casing' && State.viewMode === 'wiring') {
-        switchViewMode('assembled', false);
-      } else if (State.viewMode === 'assembled' && ['esp32', 'relay', 'power'].includes(modKey)) {
-        // Otomatis buka X-Ray agar komponen di dalam casing terlihat jelas
-        switchViewMode('xray', false);
-      }
-
-      State.selectedType = 'module';
-      State.selectedId = modKey;
-
-      updateSidebarSelectionStyles();
-
-      DOM.fcBadge.textContent = spec.badge;
-      DOM.fcBadge.style.backgroundColor = 'rgba(16, 185, 129, 0.18)';
-      DOM.fcBadge.style.borderColor = 'rgba(52, 211, 153, 0.45)';
-      DOM.fcBadge.style.color = '#6ee7b7';
-      DOM.fcCat.textContent = spec.category;
-      DOM.fcTitle.textContent = spec.name;
-
-      // Daftar kabel yang terhubung dengan modul ini
-      const relatedWires = WIRE_SPECS.filter((w) => w.from[0] === modKey || w.to[0] === modKey);
-      const pinRows = spec.pins.map((p) => `
-        <tr>
-          <td class="py-1.5 px-2 font-mono font-bold text-emerald-300 whitespace-nowrap">${p.pin}</td>
-          <td class="py-1.5 px-2 text-slate-200">${p.desc}</td>
-        </tr>
-      `).join('');
-
-      const wireBadges = relatedWires.length > 0
-        ? `<div class="pt-1">
-             <span class="text-[10px] font-bold uppercase text-cyan-400 block mb-1">Jalur Kabel Terhubung (Klik untuk Sorot):</span>
-             <div class="flex flex-wrap gap-1.5">
-               ${relatedWires.map((w) => `
-                 <button onclick="selectWire('${w.id}', false)" type="button" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-semibold text-slate-200 transition">
-                   <span class="w-2 h-2 rounded-full" style="background:${w.colorHex}"></span>
-                   <span>#${w.num} ${w.colorName}</span>
-                 </button>
-               `).join('')}
-             </div>
-           </div>`
-        : '';
-
-      DOM.fcBody.innerHTML = `
-        <p class="text-slate-300 leading-relaxed">${spec.desc}</p>
-        <div class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">
-          <span class="text-slate-400">Status Live:</span>
-          <span id="fc-mod-live" class="font-mono font-bold text-emerald-400 text-right">${getModuleLiveText(modKey)}</span>
-        </div>
-        <div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-900/80">
-          <table class="w-full text-[10px] text-left">
-            <thead class="bg-slate-800/80 text-slate-400">
-              <tr>
-                <th class="py-1.5 px-2">Pin / Bagian</th>
-                <th class="py-1.5 px-2">Fungsi Pemasangan</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800">${pinRows}</tbody>
-          </table>
-        </div>
-        ${wireBadges}
-        <div class="p-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[10px] text-amber-200 leading-relaxed">
-          <strong class="text-amber-400">Tips Perakitan:</strong> ${spec.tips}
-        </div>
-      `;
-      DOM.fcCard.classList.remove('hidden');
-      DOM.navHint.classList.add('hidden');
-      if (window.innerWidth < 640 && State.viewMode === 'depth') {
-        DOM.depthPanel.classList.add('hidden');
-      }
-
-      refreshWireHighlightsAndMarkers();
-
-      // Zoom kamera & tampilkan ring fokus pada modul
-      const mod = S3D.modules[modKey];
-      if (mod) {
-        const tgt = mod.targetPos.clone();
-        const dist = State.viewMode === 'wiring' ? 1.50 : 1.38;
-        const off = State.viewMode === 'wiring'
-          ? new THREE.Vector3(0.05, dist * 0.95, dist * 0.65)
-          : new THREE.Vector3(dist * 0.72, dist * 0.60, dist * 0.80);
-        animateCamera(getAdaptedCameraPos(tgt.clone().add(off), tgt), tgt);
-        S3D.moduleFocusRing.position.set(tgt.x, Math.max(0.02, tgt.y - 0.01), tgt.z);
-        S3D.moduleFocusRing.visible = modKey !== 'casing';
-      }
+    function setInspectMinimized(minimized) {
+      State.fcMinimized = Boolean(minimized);
+      DOM.fcBody.classList.toggle('hidden', State.fcMinimized);
+      DOM.fcMinLabel.textContent = State.fcMinimized ? 'Detail' : 'Ringkas';
+      DOM.fcMinIcon.classList.toggle('rotate-180', State.fcMinimized);
+      DOM.fcBtnMinimize.setAttribute('aria-label', State.fcMinimized ? 'Perluas detail' : 'Perkecil detail');
+      DOM.fcCard.classList.toggle('sm:w-[325px]', State.fcMinimized);
+      DOM.fcCard.classList.toggle('sm:w-[410px]', !State.fcMinimized);
+      DOM.fcCard.classList.toggle('p-2.5', State.fcMinimized);
+      DOM.fcCard.classList.toggle('sm:p-2.5', State.fcMinimized);
+      DOM.fcCard.classList.toggle('p-3', !State.fcMinimized);
+      DOM.fcCard.classList.toggle('sm:p-3.5', !State.fcMinimized);
     }
 
     function clearSelection() {
       State.selectedType = null;
       State.selectedId = null;
+      setInspectMinimized(false);
       DOM.fcCard.classList.add('hidden');
       const isMobileDepth = window.innerWidth < 640 && State.viewMode === 'depth';
       DOM.navHint.classList.toggle('hidden', isMobileDepth);
@@ -3584,12 +3523,15 @@
         updateAllUI();
       });
 
-      // Reset Kamera & Tutup Kartu
+      // Reset Kamera & Tutup / Minimize Kartu
       document.getElementById('btn-reset-cam').addEventListener('click', () => {
         clearSelection();
         const def = S3D.viewDefaults[State.viewMode];
         animateCamera(getAdaptedCameraPos(def.pos, def.target), def.target);
       });
+      DOM.fcBtnMinimize.addEventListener('click', () => setInspectMinimized(!State.fcMinimized));
+      DOM.fcHeaderToggle.addEventListener('click', () => setInspectMinimized(!State.fcMinimized));
+      DOM.fcMobileHandle.addEventListener('click', () => setInspectMinimized(!State.fcMinimized));
       DOM.fcBtnClose.addEventListener('click', clearSelection);
 
       // Ringkas / Perluas panel irisan kedalaman di HP agar layar 3D lebih lega
