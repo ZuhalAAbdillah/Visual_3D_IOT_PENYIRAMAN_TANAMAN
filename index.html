@@ -2,7 +2,7 @@
 <html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>IoT Smart Garden — Purwarupa 3D &amp; Simulasi Sistem Penyiraman Bibit Otomatis</title>
 
   <!-- Font Inter & JetBrains Mono -->
@@ -62,6 +62,26 @@
       background: rgba(16, 185, 129, 0.75);
     }
 
+    /* Strip horizontal rapi di HP tanpa scrollbar mengganggu */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Tinggi viewport aman untuk browser HP (mendukung address bar dinamis) */
+    .mobile-workspace-h {
+      height: calc(100vh - 116px);
+      height: calc(100dvh - 116px);
+    }
+    @media (min-width: 1024px) {
+      .mobile-workspace-h {
+        height: calc(100vh - 88px);
+      }
+    }
+
     /* Slider Modern */
     input[type="range"].eco-slider {
       -webkit-appearance: none;
@@ -109,46 +129,47 @@
 
   <!-- ==================== HEADER BERSIH & PROFESIONAL ==================== -->
   <header class="sticky top-0 z-30 bg-slate-950/92 backdrop-blur-xl border-b border-slate-800/90">
-    <div class="max-w-[1800px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+    <div class="max-w-[1800px] mx-auto px-3 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between gap-2">
       <!-- Judul & Identitas Institusi -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-400 flex items-center justify-center text-slate-950 shadow-lg shadow-emerald-500/20 shrink-0">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-400 flex items-center justify-center text-slate-950 shadow-lg shadow-emerald-500/20 shrink-0">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 21c0-6.5 4-10.5 9-12.5-1 6.5-5 10.5-9 12.5zm0 0c0-5-3.5-8.5-8-10 1 5.5 4 8.5 8 10z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 6.5a5 5 0 017 0M6 4a8.5 8.5 0 0112 0" />
           </svg>
         </div>
         <div class="min-w-0">
           <h1 class="text-xs sm:text-sm md:text-base font-extrabold tracking-tight text-white truncate">
-            IoT Smart Garden — Purwarupa 3D &amp; Simulasi Sistem Penyiraman Bibit Otomatis
+            <span class="sm:hidden">IoT Smart Garden 3D</span>
+            <span class="hidden sm:inline">IoT Smart Garden — Purwarupa 3D &amp; Simulasi Sistem Penyiraman Bibit Otomatis</span>
           </h1>
-          <p class="text-[11px] text-emerald-400/90 font-medium truncate">
+          <p class="text-[10px] sm:text-[11px] text-emerald-400/90 font-medium truncate">
             Program Studi Informatika • Universitas Nurul Huda
           </p>
         </div>
       </div>
 
       <!-- Indikator Status Sistem -->
-      <div class="flex items-center gap-2 flex-wrap">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <div id="hdr-wifi-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
           <span id="hdr-wifi-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-soft"></span>
           <span id="hdr-wifi-text">Wi-Fi: Terhubung</span>
         </div>
 
-        <div id="hdr-pump-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900 text-slate-300 border border-slate-700">
-          <span id="hdr-pump-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+        <div id="hdr-pump-badge" class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold bg-slate-900 text-slate-300 border border-slate-700 whitespace-nowrap">
+          <span id="hdr-pump-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
           <span id="hdr-pump-text">Pompa: Siaga</span>
         </div>
       </div>
     </div>
 
     <!-- Navigasi Mobile (< lg) -->
-    <div class="lg:hidden px-3 pb-2.5">
+    <div class="lg:hidden px-3 pb-2">
       <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-900 rounded-xl border border-slate-800">
-        <button id="mob-tab-3d" type="button" class="py-2 px-3 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition">
+        <button id="mob-tab-3d" type="button" class="py-1.5 px-3 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition">
           Tampilan 3D &amp; Wiring
         </button>
-        <button id="mob-tab-panel" type="button" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
+        <button id="mob-tab-panel" type="button" class="py-1.5 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
           Kontrol &amp; Simulasi
         </button>
       </div>
@@ -156,40 +177,40 @@
   </header>
 
   <!-- ==================== TOAST & TOOLTIP HOVER ==================== -->
-  <div id="toast-container" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-[calc(100%-2rem)] sm:w-auto"></div>
+  <div id="toast-container" class="fixed top-[104px] left-1/2 -translate-x-1/2 sm:top-auto sm:bottom-4 sm:left-4 sm:translate-x-0 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-[calc(100%-1.5rem)] sm:w-auto"></div>
   <div id="hover-tooltip" class="hidden fixed z-40 pointer-events-none px-3 py-1.5 rounded-xl bg-slate-900/95 text-emerald-300 border border-emerald-500/50 shadow-2xl text-xs font-semibold backdrop-blur-md"></div>
 
   <!-- ==================== WORKSPACE UTAMA ==================== -->
-  <main class="flex-1 max-w-[1800px] w-full mx-auto p-2.5 sm:p-4 flex flex-col lg:flex-row gap-3.5 items-stretch">
+  <main class="flex-1 max-w-[1800px] w-full mx-auto p-2 sm:p-4 flex flex-col lg:flex-row gap-3 lg:gap-3.5 items-stretch">
 
     <!-- ================================================================ -->
     <!-- KIRI: VIEWPORT 3D INTERAKTIF (~64% DESKTOP)                      -->
     <!-- ================================================================ -->
-    <section id="section-3d" class="w-full lg:w-[64%] flex flex-col bg-slate-900/80 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden relative min-h-[540px] lg:h-[calc(100vh-88px)]">
+    <section id="section-3d" class="w-full lg:w-[64%] flex flex-col bg-slate-900/80 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden relative min-h-[480px] mobile-workspace-h">
 
       <!-- Toolbar 5 Mode Tampilan + Pilihan Wadah (Pot Kecil vs Polybag Bibit) -->
-      <div class="px-3 sm:px-4 py-2.5 bg-slate-950/85 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 z-20">
-        <!-- 5 Mode Tampilan 3D -->
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button data-viewmode="assembled" type="button" class="viewmode-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition bg-emerald-600 text-white shadow-md shadow-emerald-500/20">
+      <div class="px-2.5 sm:px-4 py-2 sm:py-2.5 bg-slate-950/85 border-b border-slate-800 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2 z-20">
+        <!-- 5 Mode Tampilan 3D (Scroll horizontal rapi di HP) -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5 sm:pb-0 -mx-0.5 px-0.5">
+          <button data-viewmode="assembled" type="button" class="viewmode-btn shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition bg-emerald-600 text-white shadow-md shadow-emerald-500/20">
             Rakitan Produk
           </button>
-          <button data-viewmode="depth" type="button" class="viewmode-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition bg-slate-800/90 hover:bg-slate-700 text-amber-300 border border-amber-500/35">
+          <button data-viewmode="depth" type="button" class="viewmode-btn shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition bg-slate-800/90 hover:bg-slate-700 text-amber-300 border border-amber-500/35">
             Kedalaman Sensor
           </button>
-          <button data-viewmode="xray" type="button" class="viewmode-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700">
+          <button data-viewmode="xray" type="button" class="viewmode-btn shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700">
             Mode X-Ray
           </button>
-          <button data-viewmode="exploded" type="button" class="viewmode-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700">
+          <button data-viewmode="exploded" type="button" class="viewmode-btn shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700">
             Exploded (Bongkar)
           </button>
-          <button data-viewmode="wiring" type="button" class="viewmode-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition bg-slate-800/90 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40">
+          <button data-viewmode="wiring" type="button" class="viewmode-btn shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition bg-slate-800/90 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40">
             Skema Wiring 3D
           </button>
         </div>
 
         <!-- Toggle Wadah (Pot Kecil vs Polybag Bibit) & Reset Kamera -->
-        <div class="flex items-center gap-1.5 flex-wrap">
+        <div class="flex items-center justify-between sm:justify-end gap-1.5">
           <div class="flex items-center p-0.5 rounded-xl bg-slate-900 border border-slate-700/80" title="Pilih wadah media tanam bibit">
             <button id="btn-cont-pot" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white transition">
               Pot Kecil
@@ -199,37 +220,38 @@
             </button>
           </div>
 
-          <button id="btn-reset-cam" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1">
+          <button id="btn-reset-cam" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1 shrink-0">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-            <span class="hidden sm:inline">Reset</span>
+            <span>Reset</span>
           </button>
         </div>
       </div>
 
       <!-- Area Kanvas WebGL Three.js -->
-      <div class="relative flex-1 min-h-[410px] bg-[radial-gradient(ellipse_at_top,_#0f242c_0%,_#060d18_60%,_#020617_100%)] overflow-hidden">
+      <div class="relative flex-1 min-h-[300px] bg-[radial-gradient(ellipse_at_top,_#0f242c_0%,_#060d18_60%,_#020617_100%)] overflow-hidden">
         <div id="three-container" class="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing"></div>
 
-        <!-- HUD Telemetri Ringkas (Kiri Atas) -->
-        <div class="absolute top-3 left-3 z-10 flex flex-col gap-1.5 pointer-events-none">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <div class="bg-slate-950/82 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-700/80 text-[11px] flex items-center gap-1.5">
-              <span class="text-slate-400">Kelembapan:</span>
+        <!-- HUD Telemetri Ringkas (Kiri Atas, rapi 1 baris di HP) -->
+        <div class="absolute top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-auto z-10 flex flex-col gap-1.5 pointer-events-none">
+          <div class="flex flex-wrap items-center gap-1 sm:gap-1.5">
+            <div class="bg-slate-950/85 backdrop-blur-md px-2 sm:px-2.5 py-1 rounded-lg border border-slate-700/80 text-[10px] sm:text-[11px] flex items-center gap-1 sm:gap-1.5">
+              <span class="text-slate-400 hidden sm:inline">Kelembapan:</span>
+              <span class="text-slate-400 sm:hidden">Tanah:</span>
               <span id="hud-soil" class="font-mono font-bold text-emerald-400">65%</span>
             </div>
-            <div class="bg-slate-950/82 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-700/80 text-[11px] flex items-center gap-1.5">
-              <span class="text-slate-400">Relay 5V:</span>
+            <div class="bg-slate-950/85 backdrop-blur-md px-2 sm:px-2.5 py-1 rounded-lg border border-slate-700/80 text-[10px] sm:text-[11px] flex items-center gap-1 sm:gap-1.5">
+              <span class="text-slate-400">Relay:</span>
               <span id="hud-relay" class="font-mono font-bold text-slate-300">OFF</span>
             </div>
-            <div class="bg-slate-950/82 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-700/80 text-[11px] flex items-center gap-1.5">
+            <div class="bg-slate-950/85 backdrop-blur-md px-2 sm:px-2.5 py-1 rounded-lg border border-slate-700/80 text-[10px] sm:text-[11px] flex items-center gap-1 sm:gap-1.5">
               <span class="text-slate-400">Tandon:</span>
               <span id="hud-tank" class="font-mono font-bold text-sky-400">850 ml</span>
             </div>
           </div>
 
-          <div id="hud-alert-pill" class="hidden bg-red-600/92 backdrop-blur-md text-white px-3 py-1 rounded-lg border border-red-400/70 text-[11px] font-bold flex items-center gap-1.5 shadow-lg shadow-red-600/30 animate-pulse">
+          <div id="hud-alert-pill" class="hidden self-start bg-red-600/92 backdrop-blur-md text-white px-2.5 sm:px-3 py-1 rounded-lg border border-red-400/70 text-[10px] sm:text-[11px] font-bold flex items-center gap-1.5 shadow-lg shadow-red-600/30 animate-pulse">
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
             </svg>
@@ -237,11 +259,16 @@
           </div>
         </div>
 
-        <!-- Panel Kontrol Khusus Mode "Kedalaman Sensor" (Kanan Atas saat mode depth aktif) -->
-        <div id="depth-overlay-panel" class="hidden absolute top-3 right-3 z-20 w-[260px] sm:w-[295px] bg-slate-950/92 backdrop-blur-xl rounded-2xl p-3.5 border border-amber-500/45 shadow-2xl space-y-2.5">
+        <!-- Panel Kontrol Khusus Mode "Kedalaman Sensor" (Bawah di HP agar tidak menutupi HUD, Kanan Atas di Desktop) -->
+        <div id="depth-overlay-panel" class="hidden absolute bottom-2 left-2 right-2 sm:bottom-auto sm:left-auto sm:top-3 sm:right-3 z-20 sm:w-[295px] bg-slate-950/94 backdrop-blur-xl rounded-2xl p-3 sm:p-3.5 border border-amber-500/45 shadow-2xl space-y-2 sm:space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Irisan Kedalaman Sensor</span>
-            <span id="depth-cm-badge" class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-mono font-bold text-[11px]">5.0 cm</span>
+            <div class="flex items-center gap-1.5">
+              <span id="depth-cm-badge" class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-mono font-bold text-[11px]">5.0 cm</span>
+              <button id="btn-toggle-depth-body" type="button" class="sm:hidden px-1.5 py-0.5 rounded-md bg-slate-800 text-[10px] font-semibold text-slate-300 border border-slate-700">
+                Ringkas
+              </button>
+            </div>
           </div>
 
           <div>
@@ -256,40 +283,45 @@
             </div>
           </div>
 
-          <!-- Status Otomatis Kedalaman -->
-          <div id="depth-status-box" class="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-[11px]">
-            <p id="depth-status-title" class="font-bold text-emerald-300">Kedalaman Ideal (4 – 6 cm)</p>
-            <p id="depth-status-desc" class="text-[10px] text-slate-200 mt-0.5 leading-relaxed">
-              Pelat sensor tepat berada di zona akar bibit (pembacaan akurat) dan kepala komponen elektronik berada aman di atas permukaan tanah.
-            </p>
-          </div>
-
-          <!-- Legenda Zona -->
-          <div class="space-y-1 text-[10px] pt-0.5 border-t border-slate-800">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-sm bg-amber-400/90 shrink-0"></span>
-              <span class="text-slate-300">+1,5 s/d +2 cm di atas tanah: Zona Aman Elektronik</span>
+          <!-- Status & Legenda (bisa diringkas di HP) -->
+          <div id="depth-collapsible-body" class="space-y-2">
+            <div id="depth-status-box" class="p-2 sm:p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-[11px]">
+              <p id="depth-status-title" class="font-bold text-emerald-300">Kedalaman Ideal (4 – 6 cm)</p>
+              <p id="depth-status-desc" class="text-[10px] text-slate-200 mt-0.5 leading-relaxed">
+                Pelat sensor tepat berada di zona akar bibit (pembacaan akurat) dan kepala komponen elektronik berada aman di atas permukaan tanah.
+              </p>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-sm bg-emerald-400/90 shrink-0"></span>
-              <span class="text-slate-300">4 s/d 6 cm di dalam tanah: Zona Akar Bibit Ideal</span>
+
+            <!-- Legenda Zona -->
+            <div class="hidden sm:block space-y-1 text-[10px] pt-0.5 border-t border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-sm bg-amber-400/90 shrink-0"></span>
+                <span class="text-slate-300">+1,5 s/d +2 cm di atas tanah: Zona Aman Elektronik</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-sm bg-emerald-400/90 shrink-0"></span>
+                <span class="text-slate-300">4 s/d 6 cm di dalam tanah: Zona Akar Bibit Ideal</span>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- Petunjuk Interaksi Singkat (Bawah Tengah saat kartu floating tertutup) -->
-        <div id="nav-hint" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 pointer-events-none hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-950/80 border border-slate-800 text-[11px] text-slate-400 backdrop-blur-md whitespace-nowrap">
-          <span>Putar: Drag Kiri</span>
-          <span class="text-slate-700">•</span>
-          <span>Geser: Drag Kanan</span>
-          <span class="text-slate-700">•</span>
-          <span>Zoom: Scroll / Cubit</span>
-          <span class="text-slate-700">•</span>
-          <span class="text-emerald-400 font-semibold">Klik Komponen atau Kabel 3D untuk Detail Pemasangan</span>
+        <div id="nav-hint" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10 pointer-events-none flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-slate-950/80 border border-slate-800 text-[10px] sm:text-[11px] text-slate-400 backdrop-blur-md whitespace-nowrap max-w-[calc(100%-1rem)]">
+          <span class="hidden md:inline">Putar: Drag Kiri</span>
+          <span class="hidden md:inline text-slate-700">•</span>
+          <span class="hidden md:inline">Geser: Drag Kanan</span>
+          <span class="hidden md:inline text-slate-700">•</span>
+          <span class="hidden md:inline">Zoom: Scroll</span>
+          <span class="hidden md:inline text-slate-700">•</span>
+          <span class="md:hidden">Geser Putar • Cubit Zoom •</span>
+          <span class="text-emerald-400 font-semibold truncate">Ketuk Komponen / Kabel 3D</span>
         </div>
 
-        <!-- Floating Card Inspeksi KOMPONEN atau JALUR KABEL (Kiri Bawah) -->
-        <div id="floating-inspect-card" class="hidden absolute bottom-3 left-3 right-3 sm:right-auto sm:w-[410px] max-h-[68%] overflow-y-auto dark-scroll z-20 bg-slate-950/94 backdrop-blur-xl rounded-2xl p-3.5 border border-emerald-500/45 shadow-2xl">
+        <!-- Floating Card Inspeksi KOMPONEN atau JALUR KABEL (Bottom Sheet di HP, Kiri Bawah di Desktop) -->
+        <div id="floating-inspect-card" class="hidden absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-auto sm:w-[410px] max-h-[56%] sm:max-h-[68%] overflow-y-auto dark-scroll z-20 bg-slate-950/95 backdrop-blur-xl rounded-2xl p-3 sm:p-3.5 border border-emerald-500/45 shadow-2xl">
+          <!-- Handle indikator ringkas khusus HP -->
+          <div class="sm:hidden w-9 h-1 rounded-full bg-slate-700 mx-auto mb-2"></div>
           <!-- Header Kartu -->
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -322,37 +354,37 @@
       </div>
 
       <!-- Bar Cepat 6 Komponen Utama Proposal -->
-      <div class="px-3 py-2 bg-slate-950/92 border-t border-slate-800 flex items-center gap-1.5 overflow-x-auto dark-scroll">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 shrink-0 mr-1">Komponen:</span>
-        <button data-mod="esp32" type="button" class="mod-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">ESP32-S3/C3</button>
-        <button data-mod="soil" type="button" class="mod-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">Sensor Kapasitif v1.2</button>
-        <button data-mod="relay" type="button" class="mod-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">Relay 1Ch 5V</button>
-        <button data-mod="pump" type="button" class="mod-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">Pompa Mini 5V</button>
-        <button data-mod="power" type="button" class="mod-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">Adaptor 5V + PCB Daya</button>
-        <button data-mod="casing" type="button" class="mod-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">Casing Eco</button>
+      <div class="px-2.5 sm:px-3 py-2 bg-slate-950/92 border-t border-slate-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 shrink-0 mr-0.5">Komponen:</span>
+        <button data-mod="esp32" type="button" class="mod-chip shrink-0 px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">ESP32-S3/C3</button>
+        <button data-mod="soil" type="button" class="mod-chip shrink-0 px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">Sensor Kapasitif v1.2</button>
+        <button data-mod="relay" type="button" class="mod-chip shrink-0 px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">Relay 1Ch 5V</button>
+        <button data-mod="pump" type="button" class="mod-chip shrink-0 px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">Pompa Mini 5V</button>
+        <button data-mod="power" type="button" class="mod-chip shrink-0 px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">Adaptor 5V + PCB Daya</button>
+        <button data-mod="casing" type="button" class="mod-chip shrink-0 px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">Casing Eco</button>
       </div>
     </section>
 
     <!-- ================================================================ -->
     <!-- KANAN: PANEL 3 TAB (~36% DESKTOP)                                -->
     <!-- ================================================================ -->
-    <aside id="section-panel" class="hidden lg:flex w-full lg:w-[36%] flex-col bg-slate-900/80 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden lg:h-[calc(100vh-88px)]">
+    <aside id="section-panel" class="hidden lg:flex w-full lg:w-[36%] flex-col bg-slate-900/80 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden min-h-[480px] mobile-workspace-h">
 
       <!-- 3 Tab Utama -->
-      <div class="p-2 bg-slate-950/92 border-b border-slate-800 grid grid-cols-3 gap-1.5">
-        <button data-rtab="wiring" type="button" class="rtab-btn py-2 px-2 rounded-xl text-xs font-bold transition bg-emerald-600 text-white shadow-sm">
+      <div class="p-2 bg-slate-950/92 border-b border-slate-800 grid grid-cols-3 gap-1.5 shrink-0">
+        <button data-rtab="wiring" type="button" class="rtab-btn py-2 px-1.5 sm:px-2 rounded-xl text-[11px] sm:text-xs font-bold transition bg-emerald-600 text-white shadow-sm leading-tight">
           Inspeksi &amp; Wiring
         </button>
-        <button data-rtab="cases" type="button" class="rtab-btn py-2 px-2 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white hover:bg-slate-800/80">
+        <button data-rtab="cases" type="button" class="rtab-btn py-2 px-1.5 sm:px-2 rounded-xl text-[11px] sm:text-xs font-semibold transition text-slate-400 hover:text-white hover:bg-slate-800/80 leading-tight">
           Simulasi Kondisi
         </button>
-        <button data-rtab="app" type="button" class="rtab-btn py-2 px-2 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white hover:bg-slate-800/80">
+        <button data-rtab="app" type="button" class="rtab-btn py-2 px-1.5 sm:px-2 rounded-xl text-[11px] sm:text-xs font-semibold transition text-slate-400 hover:text-white hover:bg-slate-800/80 leading-tight">
           Aplikasi Kontrol
         </button>
       </div>
 
       <!-- Konten Tab -->
-      <div class="flex-1 overflow-y-auto dark-scroll p-3.5 sm:p-4 space-y-3.5">
+      <div class="flex-1 overflow-y-auto dark-scroll p-3 sm:p-4 space-y-3.5">
 
         <!-- ========================================================== -->
         <!-- TAB 1: INSPEKSI KOMPONEN & PANDUAN 11 JALUR KABEL          -->
@@ -485,6 +517,10 @@
                 <p id="case-info-benefit" class="text-slate-200"></p>
               </div>
             </div>
+            <!-- Tombol Pintas Lihat Animasi 3D (Khusus HP) -->
+            <button id="btn-case-view-3d" type="button" class="lg:hidden w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-emerald-600/90 hover:bg-emerald-500 text-white shadow-md shadow-emerald-500/20 transition">
+              Lihat Simulasi di Tampilan 3D →
+            </button>
           </div>
 
           <!-- Indikator Jeda Resap Air (Cooldown) -->
@@ -534,35 +570,35 @@
           </div>
 
           <!-- Gauge Kelembapan Melingkar -->
-          <div class="rounded-2xl bg-slate-950/92 border border-slate-800 p-3.5 flex items-center gap-3.5">
-            <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
+          <div class="rounded-2xl bg-slate-950/92 border border-slate-800 p-3 sm:p-3.5 flex items-center gap-3 sm:gap-3.5">
+            <div class="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 flex items-center justify-center">
               <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
                 <circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="11" />
                 <circle id="app-gauge-arc" cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="11" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="110" class="transition-all duration-300" />
               </svg>
               <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span class="text-[9px] font-bold uppercase text-slate-400">Media</span>
-                <span id="app-gauge-val" class="text-2xl font-extrabold font-mono text-white leading-none mt-0.5">65%</span>
+                <span class="text-[8px] sm:text-[9px] font-bold uppercase text-slate-400">Media</span>
+                <span id="app-gauge-val" class="text-xl sm:text-2xl font-extrabold font-mono text-white leading-none mt-0.5">65%</span>
                 <span id="app-gauge-badge" class="mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300">Ideal</span>
               </div>
             </div>
 
-            <div class="flex-1 space-y-2 text-[11px]">
-              <div class="flex items-center justify-between">
-                <span class="text-slate-400">Batas Siram</span>
-                <span id="app-thresh-val" class="font-mono font-bold text-emerald-400">&lt; 45%</span>
+            <div class="flex-1 min-w-0 space-y-1.5 sm:space-y-2 text-[10px] sm:text-[11px]">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-slate-400 shrink-0">Batas Siram</span>
+                <span id="app-thresh-val" class="font-mono font-bold text-emerald-400 truncate">&lt; 45%</span>
               </div>
-              <div class="flex items-center justify-between">
-                <span class="text-slate-400">Status Relay</span>
-                <span id="app-relay-val" class="font-mono font-bold text-slate-200">OFF (Siaga)</span>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-slate-400 shrink-0">Status Relay</span>
+                <span id="app-relay-val" class="font-mono font-bold text-slate-200 truncate">OFF (Siaga)</span>
               </div>
-              <div class="flex items-center justify-between">
-                <span class="text-slate-400">Kedalaman Sensor</span>
-                <span id="app-depth-val" class="font-mono font-bold text-emerald-300">5.0 cm (Ideal)</span>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-slate-400 shrink-0">Kedalaman</span>
+                <span id="app-depth-val" class="font-mono font-bold text-emerald-300 truncate">5.0 cm (Ideal)</span>
               </div>
-              <div class="flex items-center justify-between">
-                <span class="text-slate-400">Nilai ADC GPIO 4</span>
-                <span id="app-adc-val" class="font-mono font-bold text-slate-300">1932</span>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-slate-400 shrink-0">ADC GPIO 4</span>
+                <span id="app-adc-val" class="font-mono font-bold text-slate-300 truncate">1932</span>
               </div>
             </div>
           </div>
@@ -626,21 +662,21 @@
           </div>
 
           <!-- Estimasi Penghematan Air -->
-          <div class="grid grid-cols-3 gap-2">
-            <div class="rounded-xl bg-slate-950/92 border border-slate-800 p-2.5 text-center">
-              <p class="text-[10px] text-slate-400">Siklus Hari Ini</p>
-              <p id="eco-count" class="text-base font-extrabold font-mono text-white mt-0.5">2x</p>
+          <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+            <div class="rounded-xl bg-slate-950/92 border border-slate-800 p-2 sm:p-2.5 text-center">
+              <p class="text-[9px] sm:text-[10px] text-slate-400">Siklus Hari Ini</p>
+              <p id="eco-count" class="text-sm sm:text-base font-extrabold font-mono text-white mt-0.5">2x</p>
               <p class="text-[9px] text-emerald-400">Terukur</p>
             </div>
-            <div class="rounded-xl bg-slate-950/92 border border-slate-800 p-2.5 text-center">
-              <p class="text-[10px] text-slate-400">Air Terpakai</p>
-              <p id="eco-ml" class="text-base font-extrabold font-mono text-sky-400 mt-0.5">120 ml</p>
+            <div class="rounded-xl bg-slate-950/92 border border-slate-800 p-2 sm:p-2.5 text-center">
+              <p class="text-[9px] sm:text-[10px] text-slate-400">Air Terpakai</p>
+              <p id="eco-ml" class="text-sm sm:text-base font-extrabold font-mono text-sky-400 mt-0.5">120 ml</p>
               <p class="text-[9px] text-slate-500">60 ml / siklus</p>
             </div>
-            <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/35 p-2.5 text-center">
-              <p class="text-[10px] text-emerald-300">Hemat Air</p>
-              <p id="eco-saved" class="text-base font-extrabold font-mono text-emerald-400 mt-0.5">52%</p>
-              <p class="text-[9px] text-emerald-300/80">vs Siram Manual</p>
+            <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/35 p-2 sm:p-2.5 text-center">
+              <p class="text-[9px] sm:text-[10px] text-emerald-300">Hemat Air</p>
+              <p id="eco-saved" class="text-sm sm:text-base font-extrabold font-mono text-emerald-400 mt-0.5">52%</p>
+              <p class="text-[9px] text-emerald-300/80">vs Manual</p>
             </div>
           </div>
 
@@ -978,6 +1014,8 @@
       hudAlertPill: document.getElementById('hud-alert-pill'),
       hudAlertText: document.getElementById('hud-alert-text'),
       depthPanel: document.getElementById('depth-overlay-panel'),
+      depthCollapsibleBody: document.getElementById('depth-collapsible-body'),
+      btnToggleDepthBody: document.getElementById('btn-toggle-depth-body'),
       depthSlider: document.getElementById('depth-slider'),
       depthCmBadge: document.getElementById('depth-cm-badge'),
       depthStatusBox: document.getElementById('depth-status-box'),
@@ -1483,6 +1521,9 @@
       // 6 Modul 3D
       modules: {},
       casingShellMeshes: [],
+      deskMeshes: [],
+      explodedFloorGrid: null,
+      explodedGuidesGroup: null,
       relayActiveLedMat: null,
       relayPointLight: null,
       espWifiLedMat: null,
@@ -1515,10 +1556,22 @@
         assembled: { pos: new THREE.Vector3(3.05, 2.35, 3.45), target: new THREE.Vector3(-0.05, 0.62, -0.05) },
         depth:     { pos: new THREE.Vector3(-0.92, 0.96, 1.55), target: new THREE.Vector3(-0.96, 0.78, 0.12) },
         xray:      { pos: new THREE.Vector3(2.35, 1.85, 2.65), target: new THREE.Vector3(0.55, 0.45, 0.08) },
-        exploded:  { pos: new THREE.Vector3(3.85, 3.25, 4.15), target: new THREE.Vector3(0.05, 0.95, -0.05) },
+        exploded:  { pos: new THREE.Vector3(3.65, 2.35, 4.35), target: new THREE.Vector3(0.25, 0.05, -0.05) },
         wiring:    { pos: new THREE.Vector3(0.0, 3.85, 2.45),  target: new THREE.Vector3(0.0, 0.08, 0.05) }
       }
     };
+
+    /**
+     * Adaptasi jarak kamera otomatis untuk layar HP potret (aspect < 1)
+     * agar seluruh rakitan 3D, mode Exploded, maupun Skema Wiring 3D tidak terpotong di tepi layar.
+     */
+    function getAdaptedCameraPos(basePos, target) {
+      const aspect = (S3D.camera && S3D.camera.aspect) ? S3D.camera.aspect : 1.3;
+      if (aspect >= 1.0) return basePos.clone();
+      const zoomOutFactor = Math.min(1.75, 1.08 / Math.max(0.52, aspect));
+      const dir = basePos.clone().sub(target);
+      return target.clone().add(dir.multiplyScalar(zoomOutFactor));
+    }
 
     function createCanvasBadge(title, subtitle, bg = '#064e3b', border = '#34d399', fg = '#ecfdf5') {
       const c = document.createElement('canvas');
@@ -1678,8 +1731,10 @@
         S3D.scene = scene;
 
         const camera = new THREE.PerspectiveCamera(40, w / h, 0.05, 80);
-        camera.position.copy(S3D.viewDefaults.assembled.pos);
         S3D.camera = camera;
+        camera.position.copy(
+          getAdaptedCameraPos(S3D.viewDefaults.assembled.pos, S3D.viewDefaults.assembled.target)
+        );
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -1700,7 +1755,7 @@
           controls.dampingFactor = 0.075;
           controls.minDistance = 0.45;
           controls.maxDistance = 12.0;
-          controls.maxPolarAngle = Math.PI / 2 - 0.02;
+          controls.maxPolarAngle = Math.PI * 0.62;
           controls.update();
           S3D.controls = controls;
         }
@@ -1735,6 +1790,9 @@
 
         // Bangun 6 Modul Utama Sesuai Proposal
         buildProposalModules(scene);
+
+        // Bangun Garis Bantu Vertikal untuk Mode Exploded (Bongkar)
+        buildExplodedGuides(scene);
 
         // Grup Kabel 3D + Penanda Pin Ujung Asal & Tujuan
         S3D.wireGroup = new THREE.Group();
@@ -1809,6 +1867,14 @@
       deskRim.rotation.x = Math.PI / 2;
       deskRim.position.set(0.0, 0.0, -0.10);
       g.add(deskRim);
+      S3D.deskMeshes.push(desk, deskRim);
+
+      // Grid lantai referensi bawah khusus saat Mode Exploded aktif (agar casing bawah terlihat tanpa terhalang meja)
+      const expGrid = new THREE.GridHelper(5.4, 27, 0x0f766e, 0x132036);
+      expGrid.position.set(0.25, -1.40, -0.05);
+      expGrid.visible = false;
+      g.add(expGrid);
+      S3D.explodedFloorGrid = expGrid;
 
       // Peninggi Kayu (Desain Anti-Siphon agar Bibit Lebih Tinggi dari Tandon)
       const riser = new THREE.Mesh(
@@ -2257,9 +2323,9 @@
           GPIO4: new THREE.Vector3( 0.23, 0.095,  0.08)
         },
         {
-          assembled: { pos: new THREE.Vector3(0.75, 0.06, 0.02),  rot: new THREE.Euler(0, 0, 0), scale: 0.62 },
-          depth:     { pos: new THREE.Vector3(0.75, 0.06, 0.02),  rot: new THREE.Euler(0, 0, 0), scale: 0.62 },
-          exploded:  { pos: new THREE.Vector3(0.70, 1.05, 0.02),  rot: new THREE.Euler(0, 0, 0), scale: 0.85 },
+          assembled: { pos: new THREE.Vector3(0.75, 0.06, 0.02),   rot: new THREE.Euler(0, 0, 0), scale: 0.62 },
+          depth:     { pos: new THREE.Vector3(0.75, 0.06, 0.02),   rot: new THREE.Euler(0, 0, 0), scale: 0.62 },
+          exploded:  { pos: new THREE.Vector3(0.68, 1.05, -0.18),  rot: new THREE.Euler(0, 0, 0), scale: 0.88 },
           wiring:    { pos: new THREE.Vector3(-0.05, 0.02, -0.28), rot: new THREE.Euler(0, 0, 0), scale: 1.0 }
         }
       );
@@ -2333,7 +2399,7 @@
         {
           assembled: { pos: initSoilPos.clone(), rot: new THREE.Euler(0, 0, 0), scale: 1.0 },
           depth:     { pos: initSoilPos.clone(), rot: new THREE.Euler(0, 0, 0), scale: 1.0 },
-          exploded:  { pos: new THREE.Vector3(-0.96, 1.55, 0.22), rot: new THREE.Euler(0, 0, 0), scale: 1.15 },
+          exploded:  { pos: new THREE.Vector3(-0.96, 1.48, 0.20), rot: new THREE.Euler(0, 0, 0), scale: 1.12 },
           // Pada Skema Wiring 3D, sensor berbaring datar di atas papan kerja dengan konektor menghadap kiri/atas
           wiring:    { pos: new THREE.Vector3(2.05, 0.05, -0.22), rot: new THREE.Euler(-Math.PI / 2, 0, Math.PI / 2), scale: 1.55 }
         }
@@ -2410,7 +2476,7 @@
         {
           assembled: { pos: new THREE.Vector3(1.22, 0.06, -0.10), rot: new THREE.Euler(0, 0, 0), scale: 0.65 },
           depth:     { pos: new THREE.Vector3(1.22, 0.06, -0.10), rot: new THREE.Euler(0, 0, 0), scale: 0.65 },
-          exploded:  { pos: new THREE.Vector3(1.55, 0.92, -0.20), rot: new THREE.Euler(0, 0, 0), scale: 0.92 },
+          exploded:  { pos: new THREE.Vector3(1.68, 0.82, -0.22), rot: new THREE.Euler(0, 0, 0), scale: 0.94 },
           wiring:    { pos: new THREE.Vector3(-0.35, 0.02, 0.72), rot: new THREE.Euler(0, 0, 0), scale: 1.08 }
         }
       );
@@ -2458,7 +2524,7 @@
         {
           assembled: { pos: new THREE.Vector3(-0.22, 0.05, -1.16), rot: new THREE.Euler(0, 0.35, 0), scale: 0.72 },
           depth:     { pos: new THREE.Vector3(-0.22, 0.05, -1.16), rot: new THREE.Euler(0, 0.35, 0), scale: 0.72 },
-          exploded:  { pos: new THREE.Vector3(-0.22, 1.18, -1.20), rot: new THREE.Euler(0, 0.35, 0), scale: 0.95 },
+          exploded:  { pos: new THREE.Vector3(-0.22, 1.15, -1.22), rot: new THREE.Euler(0, 0.35, 0), scale: 0.95 },
           wiring:    { pos: new THREE.Vector3(1.95, 0.02, 0.72),   rot: new THREE.Euler(0, Math.PI, 0), scale: 1.15 }
         }
       );
@@ -2521,7 +2587,7 @@
         {
           assembled: { pos: new THREE.Vector3(1.16, 0.06, 0.34),   rot: new THREE.Euler(0, 0, 0), scale: 0.58 },
           depth:     { pos: new THREE.Vector3(1.16, 0.06, 0.34),   rot: new THREE.Euler(0, 0, 0), scale: 0.58 },
-          exploded:  { pos: new THREE.Vector3(1.42, 0.58, 0.85),   rot: new THREE.Euler(0, 0, 0), scale: 0.85 },
+          exploded:  { pos: new THREE.Vector3(1.25, 0.45, 0.62),   rot: new THREE.Euler(0, 0, 0), scale: 0.88 },
           wiring:    { pos: new THREE.Vector3(-2.15, 0.02, -0.22), rot: new THREE.Euler(0, 0, 0), scale: 1.05 }
         }
       );
@@ -2567,12 +2633,51 @@
         caseG,
         {},
         {
-          assembled: { pos: new THREE.Vector3(0.98, 0.0, 0.08),  rot: new THREE.Euler(0, 0, 0), scale: 1.0 },
-          depth:     { pos: new THREE.Vector3(0.98, 0.0, 0.08),  rot: new THREE.Euler(0, 0, 0), scale: 1.0 },
-          exploded:  { pos: new THREE.Vector3(0.98, 1.65, 0.08), rot: new THREE.Euler(0, 0, 0), scale: 0.92 },
-          wiring:    { pos: new THREE.Vector3(0.98, -8.0, 0.08), rot: new THREE.Euler(0, 0, 0), scale: 0.01 }
+          assembled: { pos: new THREE.Vector3(0.98, 0.0, 0.08),   rot: new THREE.Euler(0, 0, 0), scale: 1.0 },
+          depth:     { pos: new THREE.Vector3(0.98, 0.0, 0.08),   rot: new THREE.Euler(0, 0, 0), scale: 1.0 },
+          exploded:  { pos: new THREE.Vector3(1.18, -1.38, 0.12), rot: new THREE.Euler(0, 0, 0), scale: 0.96 },
+          wiring:    { pos: new THREE.Vector3(0.98, -8.0, 0.08),  rot: new THREE.Euler(0, 0, 0), scale: 0.01 }
         }
       );
+    }
+
+    /**
+     * Garis Bantu Putus-Putus Vertikal untuk Mode Exploded (Menunjukkan posisi masuk modul ke casing bawah)
+     */
+    function buildExplodedGuides(scene) {
+      const gg = new THREE.Group();
+      gg.visible = false;
+
+      const guidePairs = [
+        // Modul elektronika atas -> posisi dudukan di dalam kotak casing bawah (y = -0.82)
+        [new THREE.Vector3(0.68, 1.02, -0.18), new THREE.Vector3(0.95, -0.82, 0.06)],
+        [new THREE.Vector3(1.68, 0.79, -0.22), new THREE.Vector3(1.42, -0.82, -0.06)],
+        [new THREE.Vector3(1.25, 0.42,  0.62), new THREE.Vector3(1.36, -0.82, 0.38)],
+        // Sensor kapasitif -> posisi tancap di media tanam
+        [new THREE.Vector3(-0.96, 1.06, 0.20), new THREE.Vector3(-0.96, 0.86, 0.20)],
+        // Pompa air mini -> posisi dasar tandon air
+        [new THREE.Vector3(-0.22, 1.12, -1.22), new THREE.Vector3(-0.22, 0.12, -1.22)]
+      ];
+
+      const pts = [];
+      guidePairs.forEach(([topP, botP]) => {
+        pts.push(topP, botP);
+      });
+
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = new THREE.LineDashedMaterial({
+        color: 0x34d399,
+        dashSize: 0.065,
+        gapSize: 0.045,
+        transparent: true,
+        opacity: 0.65
+      });
+      const lines = new THREE.LineSegments(geo, mat);
+      lines.computeLineDistances();
+      gg.add(lines);
+
+      S3D.explodedGuidesGroup = gg;
+      scene.add(gg);
     }
 
     /**
@@ -2778,12 +2883,20 @@
       });
     }
 
+    function applyExplodedEnvironment(mode) {
+      const isExp = mode === 'exploded';
+      S3D.deskMeshes.forEach((m) => { m.visible = !isExp; });
+      if (S3D.explodedFloorGrid) S3D.explodedFloorGrid.visible = isExp;
+      if (S3D.explodedGuidesGroup) S3D.explodedGuidesGroup.visible = isExp;
+    }
+
     function applyViewModeImmediate(mode) {
       State.viewMode = mode;
       const layoutKey = mode === 'xray' ? 'assembled' : mode;
       S3D.envProductGroup.visible = mode !== 'wiring';
       S3D.envWiringGroup.visible = mode === 'wiring';
       applyCasingShellStyle(mode);
+      applyExplodedEnvironment(mode);
       applyContainerVisibility();
 
       // Sinkronkan posisi dinamis sensor tanah
@@ -2823,10 +2936,12 @@
 
       // Tampilkan / sembunyikan overlay Kedalaman Sensor
       DOM.depthPanel.classList.toggle('hidden', mode !== 'depth');
+      DOM.navHint.classList.toggle('hidden', mode === 'depth' && window.innerWidth < 640);
 
       S3D.envProductGroup.visible = mode !== 'wiring';
       S3D.envWiringGroup.visible = mode === 'wiring';
       applyCasingShellStyle(mode);
+      applyExplodedEnvironment(mode);
       applyContainerVisibility();
 
       // Update posisi sensor tanah sebelum transisi
@@ -2846,7 +2961,7 @@
 
       if (moveCamera) {
         const def = S3D.viewDefaults[mode];
-        animateCamera(def.pos, def.target);
+        animateCamera(getAdaptedCameraPos(def.pos, def.target), def.target);
       }
       updateAllUI();
     }
@@ -2917,7 +3032,10 @@
         </div>
       `;
       DOM.fcCard.classList.remove('hidden');
-      DOM.navHint.classList.add('md:hidden');
+      DOM.navHint.classList.add('hidden');
+      if (window.innerWidth < 640 && State.viewMode === 'depth') {
+        DOM.depthPanel.classList.add('hidden');
+      }
 
       refreshWireHighlightsAndMarkers();
 
@@ -2930,7 +3048,7 @@
         const offset = State.viewMode === 'wiring'
           ? new THREE.Vector3(0.15, span * 1.15, span * 0.85)
           : new THREE.Vector3(span * 0.85, span * 0.72, span * 0.92);
-        animateCamera(mid.clone().add(offset), mid);
+        animateCamera(getAdaptedCameraPos(mid.clone().add(offset), mid), mid);
       };
       if (S3D.isTransitioning) setTimeout(zoomToWire, 360);
       else zoomToWire();
@@ -3009,7 +3127,10 @@
         </div>
       `;
       DOM.fcCard.classList.remove('hidden');
-      DOM.navHint.classList.add('md:hidden');
+      DOM.navHint.classList.add('hidden');
+      if (window.innerWidth < 640 && State.viewMode === 'depth') {
+        DOM.depthPanel.classList.add('hidden');
+      }
 
       refreshWireHighlightsAndMarkers();
 
@@ -3021,7 +3142,7 @@
         const off = State.viewMode === 'wiring'
           ? new THREE.Vector3(0.05, dist * 0.95, dist * 0.65)
           : new THREE.Vector3(dist * 0.72, dist * 0.60, dist * 0.80);
-        animateCamera(tgt.clone().add(off), tgt);
+        animateCamera(getAdaptedCameraPos(tgt.clone().add(off), tgt), tgt);
         S3D.moduleFocusRing.position.set(tgt.x, Math.max(0.02, tgt.y - 0.01), tgt.z);
         S3D.moduleFocusRing.visible = modKey !== 'casing';
       }
@@ -3031,7 +3152,11 @@
       State.selectedType = null;
       State.selectedId = null;
       DOM.fcCard.classList.add('hidden');
-      DOM.navHint.classList.remove('md:hidden');
+      const isMobileDepth = window.innerWidth < 640 && State.viewMode === 'depth';
+      DOM.navHint.classList.toggle('hidden', isMobileDepth);
+      if (State.viewMode === 'depth') {
+        DOM.depthPanel.classList.remove('hidden');
+      }
       S3D.moduleFocusRing.visible = false;
       updateSidebarSelectionStyles();
       refreshWireHighlightsAndMarkers();
@@ -3087,6 +3212,7 @@
       });
 
       domEl.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return; // Hindari tooltip menempel di layar sentuh HP
         const hit = raycastAt(e.clientX, e.clientY);
         if (hit && hit.userData.clickType === 'wire') {
           const w = WIRE_SPECS.find((x) => x.id === hit.userData.wireId);
@@ -3385,10 +3511,21 @@
       DOM.section3D.classList.toggle('flex', is3D);
       DOM.sectionPanel.classList.toggle('hidden', is3D);
       DOM.sectionPanel.classList.toggle('flex', !is3D);
-      DOM.mobTab3D.className = is3D ? 'py-2 px-3 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition' : 'py-2 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
-      DOM.mobTabPanel.className = !is3D ? 'py-2 px-3 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition' : 'py-2 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      DOM.mobTab3D.className = is3D ? 'py-1.5 px-3 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition' : 'py-1.5 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      DOM.mobTabPanel.className = !is3D ? 'py-1.5 px-3 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition' : 'py-1.5 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
       if (is3D) setTimeout(resize3D, 40);
     }
+
+    // Pastikan kedua panel tampil normal saat berpindah dari layar HP ke tablet/desktop
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1024) {
+        DOM.section3D.classList.remove('hidden');
+        DOM.section3D.classList.add('flex');
+        DOM.sectionPanel.classList.remove('hidden');
+        DOM.sectionPanel.classList.add('flex');
+        setTimeout(resize3D, 40);
+      }
+    });
 
     function switchRightTab(tab) {
       ['wiring', 'cases', 'app'].forEach((k) => {
@@ -3397,8 +3534,8 @@
       document.querySelectorAll('.rtab-btn').forEach((b) => {
         const act = b.dataset.rtab === tab;
         b.className = act
-          ? 'rtab-btn py-2 px-2 rounded-xl text-xs font-bold transition bg-emerald-600 text-white shadow-sm'
-          : 'rtab-btn py-2 px-2 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white hover:bg-slate-800/80';
+          ? 'rtab-btn py-2 px-1.5 sm:px-2 rounded-xl text-[11px] sm:text-xs font-bold transition bg-emerald-600 text-white shadow-sm leading-tight'
+          : 'rtab-btn py-2 px-1.5 sm:px-2 rounded-xl text-[11px] sm:text-xs font-semibold transition text-slate-400 hover:text-white hover:bg-slate-800/80 leading-tight';
       });
     }
 
@@ -3451,9 +3588,21 @@
       document.getElementById('btn-reset-cam').addEventListener('click', () => {
         clearSelection();
         const def = S3D.viewDefaults[State.viewMode];
-        animateCamera(def.pos, def.target);
+        animateCamera(getAdaptedCameraPos(def.pos, def.target), def.target);
       });
       DOM.fcBtnClose.addEventListener('click', clearSelection);
+
+      // Ringkas / Perluas panel irisan kedalaman di HP agar layar 3D lebih lega
+      DOM.btnToggleDepthBody.addEventListener('click', () => {
+        const collapsed = DOM.depthCollapsibleBody.classList.toggle('hidden');
+        DOM.btnToggleDepthBody.textContent = collapsed ? 'Detail' : 'Ringkas';
+      });
+
+      // Tombol pintas dari Simulasi Kondisi langsung ke tampilan 3D di HP
+      document.getElementById('btn-case-view-3d').addEventListener('click', () => {
+        if (State.viewMode === 'wiring') switchViewMode('assembled', true);
+        switchMobileView('3d');
+      });
 
       // Bar 6 Komponen di bawah 3D
       document.querySelectorAll('.mod-chip').forEach((b) => {
